@@ -1,0 +1,33 @@
+var SUBCTX_DEFAULTS = {
+  enabled: true,
+  uiLang: 'auto',
+  sourceLang: 'auto',
+  target: '',
+
+  provider: 'gemini',
+  apiKey: '',
+  model: '',
+  baseUrl: '',
+  rpmLimit: 14,
+  contextLines: 8,
+  prefetch: true,
+  autoTranslate: false,
+  level: '',
+  markSaved: true,
+
+  lineKey: 'Alt',
+  hotkeys: true,
+  keyPrev: 'KeyA',
+  keyRepeat: 'KeyR',
+  keyNext: 'KeyD',
+  autoPause: false,
+  pauseOnHover: false,
+
+  hideOriginal: true,
+  genericDetect: true,
+  position: 'bottom',
+  fontSize: 26,
+  subColor: '#ffffff',
+  bgColor: '#08080a',
+  bgOpacity: 78,
+};

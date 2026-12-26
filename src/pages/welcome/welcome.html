@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>SubContext</title>
+    <link rel="icon" href="../../../icons/48.png" />
+    <link rel="stylesheet" href="../common/ui.css" />
+    <link rel="stylesheet" href="welcome.css" />
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <span class="logo" aria-hidden="true">Aa</span>SubContext
+        <select id="uiLang" data-i18n-title="f_ui">
+          <option value="auto" data-i18n="ui_auto"></option>
+          <option value="uk">Українська</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div id="hero">
+        <h1 data-i18n="w_title"></h1>
+        <p class="mut" data-i18n="w_sub"></p>
+      </div>
+      <ol class="steps" id="steps">
+        <li><button data-i18n="w_s1"></button></li>
+        <li><button data-i18n="w_s2"></button></li>
+        <li><button data-i18n="w_s3"></button></li>
+        <li><button data-i18n="w_s4"></button></li>
+      </ol>
+
+      <section class="card" data-step="0" hidden>
+        <h2 data-i18n="w1_h"></h2>
+        <p data-i18n="w1_p"></p>
+        <div class="two">
+          <label class="field"
+            ><span data-i18n="f_source"></span
+            ><select id="sourceLang"></select
+          ></label>
+          <label class="field"
+            ><span data-i18n="f_target"></span
+            ><select id="target"></select
+          ></label>
+        </div>
+        <div class="foot"><button class="primary" data-go="1" data-i18n="w_next"></button></div>
+      </section>
+
+      <section class="card" data-step="1" hidden>
+        <h2 data-i18n="w2_h"></h2>
+        <p data-i18n="w2_p"></p>
+        <div class="two cmp">
+          <div>
+            <h3 data-i18n="w2_no"></h3>
+            <ul>
+              <li><i data-icon="check"></i><span data-i18n="w2_no1"></span></li>
+              <li><i data-icon="check"></i><span data-i18n="w2_no2"></span></li>
+              <li><i data-icon="check"></i><span data-i18n="w2_no3"></span></li>
+              <li><i data-icon="check"></i><span data-i18n="w2_no4"></span></li>
+            </ul>
+          </div>
+          <div class="yes">
+            <h3 data-i18n="w2_yes"></h3>
+            <ul>
+              <li><i data-icon="check"></i><span data-i18n="w2_yes1"></span></li>
+              <li><i data-icon="spark"></i><span data-i18n="w2_yes2"></span></li>
+              <li><i data-icon="spark"></i><span data-i18n="w2_yes3"></span></li>
+              <li><i data-icon="spark"></i><span data-i18n="w2_yes4"></span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="notice" data-i18n="ai_warn"></p>
+        <label class="consent"
+          ><input type="checkbox" class="sw" id="consent" /><span
+            ><b data-i18n="consent_t"></b
+            ><span class="mut small"
+              ><span data-i18n="consent_b"></span>
+              <a href="../../../privacy/index.html" target="_blank" data-i18n="privacy_link"></a></span></span
+        ></label>
+        <p class="mut small" id="need" style="margin-top: 10px" data-i18n="w2_need"></p>
+        <div class="foot">
+          <button class="ghost" data-go="0" data-i18n="w_back"></button
+          ><button
+            class="primary"
+            id="agree"
+            data-go="2"
+            data-i18n="w_next"
+            style="margin-left: auto"
+          ></button>
+        </div>
+      </section>
+
+      <section class="card" data-step="2" hidden>
+        <h2 data-i18n="w3_h"></h2>
+        <div id="conn"></div>
+        <div class="foot">
+          <button class="ghost" data-go="1" data-i18n="w_back"></button
+          ><button class="ghost" id="skip" data-go="3" data-i18n="w3_skip"></button
+          ><button class="primary" id="keyNext" data-go="3" data-i18n="w_next"></button>
+        </div>
+      </section>
+
+      <section class="card" data-step="3" hidden>
+        <h2 id="doneT"></h2>
+        <p id="doneP"></p>
+        <div class="demo" id="demo">
+          <div class="pop" id="pop"></div>
+          <div class="orig">
+            Let’s <span class="w" id="demoW" tabindex="0">call it a day</span>, shall we?
+          </div>
+        </div>
+        <div id="model"></div>
+        <p class="mut small" style="margin-top: 16px" data-i18n="w4_reload"></p>
+        <div class="foot">
+          <a class="button" href="../options/options.html" data-i18n="w4_settings"></a
+          ><a
+            class="button primary"
+            style="margin-left: auto"
+            href="https://www.youtube.com/"
+            data-i18n="w4_open"
+          ></a>
+        </div>
+      </section>
+    </main>
+    <script src="../../shared/defaults.js"></script>
+    <script src="../../shared/languages.js"></script>
+    <script src="../../shared/utils.js"></script>
+    <script src="../../shared/icons.js"></script>
+    <script src="../../shared/pages.js"></script>
+    <script src="../../shared/models.js"></script>
+    <script src="../../shared/sites.js"></script>
+    <script src="../../shared/i18n/uk.js"></script>
+    <script src="../../shared/i18n/en.js"></script>
+    <script src="../../shared/i18n/i18n.js"></script>
+    <script src="../common/page.js"></script>
+    <script src="../common/ai-connect.js"></script>
+    <script src="../common/translator-model.js"></script>
+    <script src="welcome.js"></script>
+  </body>
+</html>

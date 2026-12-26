@@ -1,0 +1,152 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_name__",
+  "short_name": "SubContext",
+  "version": "2.0.0",
+  "description": "__MSG_desc__",
+  "default_locale": "en",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "SubContext",
+    "default_popup": "src/pages/popup/popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "48": "icons/48.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/pages/options/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "src/background/index.js"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.anthropic.com/*",
+    "https://api.openai.com/*",
+    "https://api.dictionaryapi.dev/*",
+    "https://api.mymemory.translated.net/*"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "commands": {
+    "toggle-panel": {
+      "suggested_key": {
+        "default": "Alt+S",
+        "mac": "Alt+S"
+      },
+      "description": "__MSG_cmd_panel__"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.youtube.com/*",
+        "https://*.youtube-nocookie.com/*",
+        "https://*.netflix.com/*",
+        "https://*.primevideo.com/*",
+        "https://*.amazon.com/*",
+        "https://*.amazon.co.uk/*",
+        "https://*.amazon.de/*",
+        "https://*.disneyplus.com/*",
+        "https://*.max.com/*",
+        "https://*.hbomax.com/*",
+        "https://*.hulu.com/*",
+        "https://tv.apple.com/*",
+        "https://*.paramountplus.com/*",
+        "https://*.peacocktv.com/*",
+        "https://*.crunchyroll.com/*",
+        "https://*.vimeo.com/*",
+        "https://*.dailymotion.com/*",
+        "https://*.ted.com/*",
+        "https://*.coursera.org/*",
+        "https://*.udemy.com/*"
+      ],
+      "js": [
+        "src/injected/intercept.js",
+        "src/injected/netflix.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    },
+    {
+      "matches": [
+        "https://*.youtube.com/*",
+        "https://*.youtube-nocookie.com/*",
+        "https://*.netflix.com/*",
+        "https://*.primevideo.com/*",
+        "https://*.amazon.com/*",
+        "https://*.amazon.co.uk/*",
+        "https://*.amazon.de/*",
+        "https://*.disneyplus.com/*",
+        "https://*.max.com/*",
+        "https://*.hbomax.com/*",
+        "https://*.hulu.com/*",
+        "https://tv.apple.com/*",
+        "https://*.paramountplus.com/*",
+        "https://*.peacocktv.com/*",
+        "https://*.crunchyroll.com/*",
+        "https://*.vimeo.com/*",
+        "https://*.dailymotion.com/*",
+        "https://*.ted.com/*",
+        "https://*.coursera.org/*",
+        "https://*.udemy.com/*"
+      ],
+      "js": [
+        "src/shared/defaults.js",
+        "src/shared/languages.js",
+        "src/shared/utils.js",
+        "src/shared/icons.js",
+        "src/shared/i18n/uk.js",
+        "src/shared/i18n/en.js",
+        "src/shared/i18n/i18n.js",
+        "src/content/state.js",
+        "src/content/settings.js",
+        "src/content/messaging.js",
+        "src/content/language.js",
+        "src/content/library/history-store.js",
+        "src/content/library/vocabulary.js",
+        "src/content/library/stats.js",
+        "src/content/translate/context.js",
+        "src/content/translate/quick.js",
+        "src/content/translate/batch.js",
+        "src/content/translate/entry.js",
+        "src/content/translate/prefetch.js",
+        "src/content/sources/parsers.js",
+        "src/content/sources/tracks.js",
+        "src/content/sources/dom.js",
+        "src/content/sources/files.js",
+        "src/content/video.js",
+        "src/content/playback/cues.js",
+        "src/content/playback/controls.js",
+        "src/content/ui/overlay-css.js",
+        "src/content/ui/speech.js",
+        "src/content/ui/line.js",
+        "src/content/ui/panel.js",
+        "src/content/ui/tooltip.js",
+        "src/content/ui/events.js",
+        "src/content/ui/keyboard.js",
+        "src/content/ui/root.js",
+        "src/content/main.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ]
+}

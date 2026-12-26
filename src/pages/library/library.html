@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>SubContext</title>
+    <link rel="icon" href="../../../icons/48.png" />
+    <link rel="stylesheet" href="../common/ui.css" />
+    <link rel="stylesheet" href="library.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <span class="logo" aria-hidden="true">Aa</span>
+        <h1 data-i18n="l_title"></h1>
+        <div class="seg" id="tabs">
+          <label><input type="radio" name="tab" value="eps" /><span data-i18n="l_eps"></span></label
+          ><label><input type="radio" name="tab" value="vocab" /><span data-i18n="l_vocab"></span></label
+          ><label><input type="radio" name="tab" value="stats" /><span data-i18n="l_stats"></span></label>
+        </div>
+        <a class="button" href="../options/options.html" data-i18n="s_title"></a>
+      </header>
+      <div class="bar" id="tools">
+        <input type="search" id="q" /><button id="anki" class="primary" data-i18n="l_to_anki"></button
+        ><button id="file" data-i18n="l_file"></button><button id="csv" data-i18n="l_csv"></button>
+      </div>
+      <div class="msg" id="note" role="status"></div>
+      <div class="cols" id="colsEps">
+        <aside id="eps"></aside>
+        <section id="view"></section>
+      </div>
+      <section id="vocabView"></section>
+      <section id="statsView"></section>
+    </div>
+    <script src="../../shared/defaults.js"></script>
+    <script src="../../shared/languages.js"></script>
+    <script src="../../shared/utils.js"></script>
+    <script src="../../shared/icons.js"></script>
+    <script src="../../shared/pages.js"></script>
+    <script src="../../shared/models.js"></script>
+    <script src="../../shared/sites.js"></script>
+    <script src="../../shared/i18n/uk.js"></script>
+    <script src="../../shared/i18n/en.js"></script>
+    <script src="../../shared/i18n/i18n.js"></script>
+    <script src="../common/page.js"></script>
+    <script src="anki.js"></script>
+    <script src="files.js"></script>
+    <script src="data.js"></script>
+    <script src="episodes.js"></script>
+    <script src="vocabulary.js"></script>
+    <script src="stats.js"></script>
+    <script src="library.js"></script>
+  </body>
+</html>

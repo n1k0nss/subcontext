@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>SubContext</title>
+    <link rel="icon" href="../../../icons/48.png" />
+    <link rel="stylesheet" href="../common/ui.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <span class="logo" aria-hidden="true">Aa</span>
+        <h1 data-i18n="s_title"></h1>
+        <a class="button" href="../library/library.html" data-i18n="l_title"></a
+        ><a class="button" href="../welcome/welcome.html" data-i18n="s_help"></a>
+      </header>
+      <nav id="nav">
+        <a href="#ai"><i data-icon="spark"></i><span data-i18n="n_ai"></span></a
+        ><a href="#lang"><i data-icon="globe"></i><span data-i18n="n_lang"></span></a>
+        <a href="#tr"><i data-icon="text"></i><span data-i18n="n_tr"></span></a
+        ><a href="#watch"><i data-icon="play"></i><span data-i18n="n_watch"></span></a>
+        <a href="#look"><i data-icon="gear"></i><span data-i18n="n_look"></span></a
+        ><a href="#sites"><i data-icon="panel"></i><span data-i18n="n_sites"></span></a>
+        <a href="#privacy"><i data-icon="shield"></i><span data-i18n="n_priv"></span></a>
+      </nav>
+      <main>
+        <section id="ai">
+          <div class="h2row">
+            <h2 data-i18n="n_ai"></h2>
+            <span class="pill" id="aiState"></span>
+          </div>
+          <p class="mut" data-i18n="s_ai_p"></p>
+          <p class="notice">
+            <span data-i18n="ai_warn"></span>
+            <a
+              href="https://github.com/n1k0nss/subcontext/issues"
+              target="_blank"
+              rel="noopener"
+              data-i18n="report_bug"
+            ></a>
+          </p>
+          <div class="box pad"><div id="conn"></div></div>
+          <div class="box">
+            <details>
+              <summary data-i18n="s_more"></summary>
+              <label class="opt"
+                ><span class="lbl"><span data-i18n="s_rpm"></span><small data-i18n="s_rpm_h"></small></span
+                ><input type="number" id="rpmLimit" min="1" max="1000"
+              /></label>
+              <label class="opt"
+                ><span class="lbl" data-i18n="s_ctx"></span
+                ><input type="number" id="contextLines" min="0" max="30"
+              /></label>
+            </details>
+          </div>
+        </section>
+
+        <section id="lang">
+          <h2 data-i18n="n_lang"></h2>
+          <div class="box">
+            <label class="opt"
+              ><span class="lbl" data-i18n="f_source"></span
+              ><select id="sourceLang"></select
+            ></label>
+            <label class="opt"
+              ><span class="lbl" data-i18n="f_target"></span
+              ><select id="target"></select
+            ></label>
+            <label class="opt"
+              ><span class="lbl" data-i18n="f_ui"></span
+              ><select id="uiLang">
+                <option value="auto" data-i18n="ui_auto"></option>
+                <option value="uk">Українська</option>
+                <option value="en">English</option>
+              </select></label
+            >
+          </div>
+          <div class="box pad"><div id="model"></div></div>
+        </section>
+
+        <section id="tr">
+          <h2 data-i18n="n_tr"></h2>
+          <div class="box">
+            <div class="opt stack">
+              <span class="lbl"><span data-i18n="s_key"></span><small data-i18n="s_key_h"></small></span>
+              <div class="seg" data-seg="lineKey">
+                <label><input type="radio" name="lineKey" value="Alt" /><span id="altk">Alt</span></label
+                ><label><input type="radio" name="lineKey" value="Control" /><span>Ctrl</span></label
+                ><label><input type="radio" name="lineKey" value="Shift" /><span>Shift</span></label>
+              </div>
+            </div>
+            <label class="opt"
+              ><span class="lbl"><span data-i18n="s_auto"></span><small data-i18n="s_auto_h"></small></span
+              ><input type="checkbox" class="sw" id="autoTranslate"
+            /></label>
+            <label class="opt"
+              ><span class="lbl"
+                ><span data-i18n="s_prefetch"></span><small data-i18n="s_prefetch_h"></small></span
+              ><input type="checkbox" class="sw" id="prefetch"
+            /></label>
+            <div class="opt stack">
+              <span class="lbl"><span data-i18n="s_level"></span><small data-i18n="s_level_h"></small></span>
+              <div class="seg" data-seg="level">
+                <label><input type="radio" name="level" value="" /><span data-i18n="lv_off"></span></label
+                ><label><input type="radio" name="level" value="A2" /><span>A2</span></label
+                ><label><input type="radio" name="level" value="B1" /><span>B1</span></label
+                ><label><input type="radio" name="level" value="B2" /><span>B2</span></label
+                ><label><input type="radio" name="level" value="C1" /><span>C1</span></label>
+              </div>
+            </div>
+            <label class="opt"
+              ><span class="lbl" data-i18n="s_marksaved"></span
+              ><input type="checkbox" class="sw" id="markSaved"
+            /></label>
+          </div>
+        </section>
+
+        <section id="watch">
+          <h2 data-i18n="n_watch"></h2>
+          <div class="box">
+            <label class="opt"
+              ><span class="lbl"
+                ><span data-i18n="s_autopause"></span><small data-i18n="s_autopause_h"></small></span
+              ><input type="checkbox" class="sw" id="autoPause"
+            /></label>
+            <label class="opt"
+              ><span class="lbl" data-i18n="s_hoverpause"></span
+              ><input type="checkbox" class="sw" id="pauseOnHover"
+            /></label>
+            <label class="opt"
+              ><span class="lbl"
+                ><span data-i18n="s_hotkeys"></span><small data-i18n="s_hotkeys_h"></small></span
+              ><input type="checkbox" class="sw" id="hotkeys"
+            /></label>
+            <div class="keys" id="keys">
+              <div><button data-key="keyPrev"></button><span data-i18n="tip_prev"></span></div>
+              <div><button data-key="keyRepeat"></button><span data-i18n="tip_repeat"></span></div>
+              <div><button data-key="keyNext"></button><span data-i18n="tip_next"></span></div>
+              <div><kbd id="panelKey"></kbd><span data-i18n="s_panel_key"></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="look">
+          <h2 data-i18n="n_look"></h2>
+          <div class="preview" id="preview"><span data-i18n="sample"></span></div>
+          <div class="box">
+            <label class="opt"
+              ><span class="lbl" data-i18n="s_size"></span>
+              <div class="ctl"><input type="range" id="fontSize" min="14" max="56" /><output></output></div
+            ></label>
+            <label class="opt"
+              ><span class="lbl" data-i18n="s_fg"></span><input type="color" id="subColor"
+            /></label>
+            <label class="opt"
+              ><span class="lbl" data-i18n="s_bg"></span><input type="color" id="bgColor"
+            /></label>
+            <label class="opt"
+              ><span class="lbl" data-i18n="s_op"></span>
+              <div class="ctl"><input type="range" id="bgOpacity" min="0" max="100" /><output></output></div
+            ></label>
+            <div class="opt">
+              <span class="lbl" data-i18n="s_pos"></span>
+              <div class="seg" data-seg="position">
+                <label
+                  ><input type="radio" name="position" value="bottom" /><span
+                    data-i18n="pos_bottom"
+                  ></span></label
+                ><label
+                  ><input type="radio" name="position" value="top" /><span data-i18n="pos_top"></span
+                ></label>
+              </div>
+            </div>
+            <label class="opt"
+              ><span class="lbl"><span data-i18n="s_hide"></span><small data-i18n="s_hide_h"></small></span
+              ><input type="checkbox" class="sw" id="hideOriginal"
+            /></label>
+          </div>
+          <button class="ghost" id="resetLook" style="margin-top: 10px" data-i18n="s_reset"></button>
+        </section>
+
+        <section id="sites">
+          <h2 data-i18n="n_sites"></h2>
+          <p class="mut" data-i18n="s_sites_p"></p>
+          <div class="box pad" id="siteList"></div>
+          <div class="box">
+            <label class="opt"
+              ><span class="lbl"
+                ><span data-i18n="s_allsites"></span><small data-i18n="s_allsites_h"></small></span
+              ><input type="checkbox" class="sw" id="allSites"
+            /></label>
+            <label class="opt"
+              ><span class="lbl"
+                ><span data-i18n="s_generic"></span><small data-i18n="s_generic_h"></small></span
+              ><input type="checkbox" class="sw" id="genericDetect"
+            /></label>
+          </div>
+        </section>
+
+        <section id="privacy">
+          <h2 data-i18n="n_priv"></h2>
+          <div class="box">
+            <label class="opt"
+              ><span class="lbl"
+                ><span data-i18n="consent_t"></span><small data-i18n="consent_b"></small
+                ><small data-i18n="s_consent_off"></small></span
+              ><input type="checkbox" class="sw" id="consent"
+            /></label>
+          </div>
+          <p style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap">
+            <a class="button" href="../../../privacy/index.html" data-i18n="privacy_link"></a
+            ><button class="danger" id="clearAll" data-i18n="s_clear"></button>
+          </p>
+        </section>
+      </main>
+    </div>
+    <div id="toast" role="status"></div>
+    <script src="../../shared/defaults.js"></script>
+    <script src="../../shared/languages.js"></script>
+    <script src="../../shared/utils.js"></script>
+    <script src="../../shared/icons.js"></script>
+    <script src="../../shared/pages.js"></script>
+    <script src="../../shared/models.js"></script>
+    <script src="../../shared/sites.js"></script>
+    <script src="../../shared/i18n/uk.js"></script>
+    <script src="../../shared/i18n/en.js"></script>
+    <script src="../../shared/i18n/i18n.js"></script>
+    <script src="../common/page.js"></script>
+    <script src="../common/ai-connect.js"></script>
+    <script src="../common/translator-model.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

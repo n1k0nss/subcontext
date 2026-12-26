@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SubContext</title>
+    <link rel="stylesheet" href="../common/ui.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <span class="logo" aria-hidden="true">Aa</span>
+      <div class="n">
+        <h1>SubContext</h1>
+        <small id="state"></small>
+      </div>
+      <input type="checkbox" class="sw" id="enabled" aria-label="SubContext" />
+    </header>
+    <div class="cta" id="cta" hidden>
+      <b id="ctaT"></b>
+      <p id="ctaB"></p>
+      <button class="primary" id="setup" data-i18n="pop_setup"></button>
+    </div>
+    <div class="card site" id="site" hidden>
+      <div class="lbl"><b id="host"></b><span class="pill" id="siteState"></span></div>
+      <button id="siteBtn" hidden></button>
+    </div>
+    <div class="langs">
+      <label class="field"
+        ><span data-i18n="pop_from"></span
+        ><select id="sourceLang"></select></label
+      ><i data-icon="arrow"></i>
+      <label class="field"
+        ><span data-i18n="pop_to"></span
+        ><select id="target"></select
+      ></label>
+    </div>
+    <div class="card" id="toggles">
+      <label class="opt"
+        ><span class="lbl" data-i18n="s_auto"></span><input type="checkbox" class="sw" id="autoTranslate"
+      /></label>
+      <label class="opt"
+        ><span class="lbl" data-i18n="s_autopause"></span><input type="checkbox" class="sw" id="autoPause"
+      /></label>
+      <label class="opt"
+        ><span class="lbl" data-i18n="s_hoverpause"></span
+        ><input type="checkbox" class="sw" id="pauseOnHover"
+      /></label>
+    </div>
+    <nav>
+      <button id="panel"><i data-icon="panel"></i><span data-i18n="pop_panel"></span></button
+      ><button id="vocab"><i data-icon="star"></i><span data-i18n="pop_vocab"></span></button
+      ><button id="hist"><i data-icon="history"></i><span data-i18n="pop_history"></span></button
+      ><button id="opts"><i data-icon="gear"></i><span data-i18n="pop_settings"></span></button>
+    </nav>
+    <script src="../../shared/defaults.js"></script>
+    <script src="../../shared/languages.js"></script>
+    <script src="../../shared/utils.js"></script>
+    <script src="../../shared/icons.js"></script>
+    <script src="../../shared/pages.js"></script>
+    <script src="../../shared/models.js"></script>
+    <script src="../../shared/sites.js"></script>
+    <script src="../../shared/i18n/uk.js"></script>
+    <script src="../../shared/i18n/en.js"></script>
+    <script src="../../shared/i18n/i18n.js"></script>
+    <script src="../common/page.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

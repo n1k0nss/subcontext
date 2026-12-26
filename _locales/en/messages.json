@@ -1,0 +1,11 @@
+{
+  "name": {
+    "message": "SubContext — subtitle translator with context"
+  },
+  "desc": {
+    "message": "Hover a subtitle word to see what it means in this scene. AI translation, mistakes possible. Needs your own AI key. Beta."
+  },
+  "cmd_panel": {
+    "message": "Open or close the lines panel"
+  }
+}
