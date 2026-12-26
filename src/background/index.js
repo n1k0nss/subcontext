@@ -32,6 +32,7 @@ chrome.storage.onChanged.addListener((ch, area) => {
 chrome.runtime.onStartup.addListener(updateBadge);
 
 chrome.runtime.onInstalled.addListener(async (info) => {
+  if (info.reason === 'update') await mergePauseSettings();
   if (info.reason === 'update' && parseInt(info.previousVersion, 10) < 2) await migrateTo2();
   updateBadge();
   syncSiteScripts();

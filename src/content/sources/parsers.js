@@ -70,8 +70,75 @@ var SubParsers = (() => {
     return out;
   }
 
+  const MAX_PHRASE = 84;
+  const MIN_PHRASE = 35;
+  const MIN_SENTENCE = 20;
+  const PAUSE_S = 0.95;
+  const LONG_PAUSE_S = 3;
+
+  const widthOf = (words) =>
+    [...words.map((w) => w.text).join('')].reduce((n, c) => n + (c.codePointAt(0) > 0x2e80 ? 2 : 1), 0);
+
+  function endsPhrase(words, next) {
+    const last = words[words.length - 1];
+    const width = widthOf(words);
+    const pause = next.start - last.start;
+    if (pause > LONG_PAUSE_S) return true;
+    if (width >= MIN_PHRASE && pause > PAUSE_S) return true;
+    return width >= MIN_SENTENCE && /[.!?…。！？]["'”»)]*\s*$/.test(last.text);
+  }
+
+  function bestCut(words) {
+    let cut = words.length - 1;
+    let longest = 0;
+    for (let i = Math.ceil(words.length * 0.4); i < words.length; i++) {
+      const pause = words[i].start - words[i - 1].start;
+      if (pause > longest) {
+        longest = pause;
+        cut = i;
+      }
+    }
+    return Math.max(1, cut);
+  }
+
+  function joinWords(words) {
+    const phrases = [];
+    let open = [];
+    for (const w of words) {
+      if (open.length && endsPhrase(open, w)) {
+        phrases.push(open);
+        open = [];
+      }
+      open.push(w);
+      while (open.length > 1 && widthOf(open) > MAX_PHRASE) phrases.push(open.splice(0, bestCut(open)));
+    }
+    if (open.length) phrases.push(open);
+    return phrases.map((p, i) => ({
+      start: p[0].start,
+      end: Math.min(p[p.length - 1].end, phrases[i + 1] ? phrases[i + 1][0].start : Infinity),
+      text: clean(p.map((w) => w.text).join('')),
+      auto: true,
+    }));
+  }
+
+  function autoWords(events) {
+    const words = [];
+    for (const e of events) {
+      if (!e.segs || e.aAppend) continue;
+      const end = (e.tStartMs + (e.dDurationMs || 2000)) / 1000;
+      e.segs.forEach((s, i) => {
+        const text = (s.utf8 || '').replace(/\s+/g, ' ');
+        if (!text.trim()) return;
+        const spaced = i === 0 && words.length && !/[\u2e80-\uffff]/.test(text) ? ' ' + text : text;
+        words.push({ start: (e.tStartMs + (s.tOffsetMs || 0)) / 1000, end, text: spaced });
+      });
+    }
+    return words;
+  }
+
   function parseYtJson(text) {
     const j = JSON.parse(text);
+    if ((j.events || []).some((e) => e.aAppend)) return joinWords(autoWords(j.events));
     const out = [];
     for (const e of j.events || []) {
       if (!e.segs) continue;

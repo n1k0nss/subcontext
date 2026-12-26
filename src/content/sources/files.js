@@ -1,5 +1,6 @@
 function siteSubsOff() {
-  const yt = document.querySelector('.ytp-subtitles-button');
+  const player = video?.closest('.html5-video-player') || document;
+  const yt = player.querySelector('.ytp-subtitles-button');
   return !!(yt && yt.getAttribute('aria-pressed') === 'false');
 }
 
@@ -30,6 +31,6 @@ function startFileSync() {
     const t = video.currentTime;
     const cues = transcripts[transcripts.length - 1].cues;
     const c = cues.find((x) => t >= x.start && t <= x.end);
-    onCue(c ? c.text : '', 'file');
+    onCue(c ? c.text : '', 'file', { start: c?.start });
   }, 250);
 }

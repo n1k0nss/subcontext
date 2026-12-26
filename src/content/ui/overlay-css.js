@@ -76,7 +76,6 @@ var SUBCTX_OVERLAY_CSS = `
   .i b { color: var(--accent); font-weight: 600; }
   .i .src { color: var(--mut); font-size: 12px; margin-top: 4px; cursor: pointer; }
   .i .src:hover { color: #fff; }
-  .sep { color: var(--mut); font-size: 12px; font-weight: 600; padding: 12px 12px 6px; }
   .empty { color: var(--mut); padding: 20px 12px; line-height: 1.55; }
   .e { padding: 9px 12px; border-radius: 12px; margin-bottom: 3px; }
   .e:hover { background: rgba(255,255,255,.05); }

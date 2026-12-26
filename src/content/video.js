@@ -19,10 +19,10 @@ function pickVideo() {
 function setVideo(v) {
   if (!v || v === video || v.closest(PREVIEW)) return;
   video = v;
-  hookTracks(v);
-  ensureUi();
   observeDom();
   startWatching();
+  hookTracks(v);
+  ensureUi();
 }
 
 let watching = false;
@@ -30,12 +30,11 @@ let watching = false;
 async function startWatching() {
   if (watching) return;
   watching = true;
-  await settingsReady;
+  await settingsReady.catch(warn);
   store.start();
   startStats();
   startPrefetch();
   startFileSync();
-  startAutoPause();
 }
 
 function initVideo() {
@@ -43,7 +42,7 @@ function initVideo() {
     document.addEventListener(
       type,
       (e) => {
-        if (e.target === video) resetPause();
+        if (e.target === video) onSeek();
       },
       true,
     );
@@ -53,8 +52,7 @@ function initVideo() {
       if (!(e.target instanceof HTMLVideoElement)) return;
       setVideo(e.target);
       if (e.target !== video) return;
-      pausedByUs = false;
-      releaseHold();
+      onResume();
     },
     true,
   );

@@ -1,4 +1,4 @@
-const TOGGLES = ['enabled', 'autoTranslate', 'autoPause', 'pauseOnHover'];
+const TOGGLES = ['enabled', 'autoTranslate', 'pauseOnHover'];
 const go = (name, hash) => {
   chrome.tabs.create({ url: pageUrl(name, hash) });
   window.close();

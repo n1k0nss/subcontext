@@ -39,3 +39,26 @@ test('returns nothing for broken data', () => {
   assert.strictEqual(parse('{"events": [').length, 0);
   assert.strictEqual(parse('just some text').length, 0);
 });
+
+test('joins YouTube auto captions into phrases', () => {
+  const line = (start, words) => ({
+    tStartMs: start,
+    dDurationMs: 5000,
+    segs: words.map(([utf8, tOffsetMs]) => ({ utf8, tOffsetMs })),
+  });
+  const events = [
+    line(42000, [['okay', 0], [' now', 300], [' let', 600], [' me', 800], [' get', 1200], [' a', 1500]]),
+    { tStartMs: 45990, dDurationMs: 10, aAppend: 1, segs: [{ utf8: '\n' }] },
+    line(44000, [['closer', 0], [" don't", 500], [' worry', 700], [' I', 1000], [' will', 1200], [' be', 1400]]),
+    line(46000, [['carefully', 0]]),
+    line(54000, [['okay', 0], [' all', 300]]),
+    line(55000, [['right', 0]]),
+  ];
+  assert.deepStrictEqual(
+    plain(parse(JSON.stringify({ events }))).map((c) => [c.start, c.text]),
+    [
+      [42, "okay now let me get a closer don't worry I will be carefully"],
+      [54, 'okay all right'],
+    ],
+  );
+});

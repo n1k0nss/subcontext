@@ -30,12 +30,41 @@ function keepPlayerFocus() {
 
 let pauseTimer = null,
   resumeTimer = null;
+let resuming = false,
+  resumedByHand = false;
+let pointerAt = '',
+  pointerMoved = false;
+
+const pointOf = (e) => e.screenX + ',' + e.screenY;
+const overText = () => !!lineEl && (lineEl.matches(':hover') || wordTip.matches(':hover'));
+
+function trackPointer() {
+  window.addEventListener(
+    'mousemove',
+    (e) => {
+      pointerMoved = pointOf(e) !== pointerAt;
+      pointerAt = pointOf(e);
+      if (pointerMoved && e.target !== host) resumedByHand = false;
+    },
+    { capture: true, passive: true },
+  );
+}
+
+function onResume() {
+  if (!resuming && overText()) {
+    resumedByHand = true;
+    showPendingCue();
+  }
+  resuming = false;
+  pausedByUs = false;
+}
 
 function startReading() {
   clearTimeout(resumeTimer);
   clearTimeout(pauseTimer);
   pauseTimer = setTimeout(() => {
     if (!settings.pauseOnHover || !video || video.paused) return;
+    if (resumedByHand || !overText()) return;
     video.pause();
     pausedByUs = true;
   }, PAUSE_DELAY);
@@ -45,17 +74,55 @@ function stopReadingSoon() {
   clearTimeout(pauseTimer);
   clearTimeout(resumeTimer);
   resumeTimer = setTimeout(() => {
-    if (hovering || tipHovered || drag) return;
-    if (pausedByUs && video && video.paused) video.play().catch(() => {});
+    if (drag || overText()) return;
+    if (pointerMoved) resumedByHand = false;
+    if (pausedByUs && video && video.paused) {
+      resuming = true;
+      video.play().catch(() => {
+        resuming = false;
+      });
+    }
     pausedByUs = false;
-    if (pendingCue && !hold) showPendingCue();
+    showPendingCue();
   }, RESUME_DELAY);
 }
 
+function overWord(ev) {
+  const w = ev.target.closest && ev.target.closest('.w');
+  clearTimeout(wordTimer);
+  if (w !== tipWord && !(tipWord && tipWord.phrase)) {
+    clearTimeout(aiTimer);
+    tipRunAi = null;
+  }
+  if (drag) {
+    if (w) {
+      drag.b = +w.dataset.i;
+      markSel(drag.a, drag.b);
+    }
+    return;
+  }
+  if (tipWord && tipWord.phrase) {
+    clearTimeout(tipHideTimer);
+    return;
+  }
+  if (!w) {
+    hideTipSoon();
+    return;
+  }
+  if (w === tipWord) {
+    clearTimeout(tipHideTimer);
+    return;
+  }
+  wordTimer = setTimeout(() => showWord(w), HOVER_DELAY);
+}
+
 function bindLine() {
-  lineEl.addEventListener('mouseenter', () => {
+  trackPointer();
+  lineEl.addEventListener('mousemove', (ev) => {
+    if (!pointerMoved || hovering) return;
     hovering = true;
     startReading();
+    overWord(ev);
   });
   lineEl.addEventListener('mouseleave', () => {
     hovering = false;
@@ -69,32 +136,7 @@ function bindLine() {
   });
 
   lineEl.addEventListener('mouseover', (ev) => {
-    const w = ev.target.closest && ev.target.closest('.w');
-    clearTimeout(wordTimer);
-    if (w !== tipWord && !(tipWord && tipWord.phrase)) {
-      clearTimeout(aiTimer);
-      tipRunAi = null;
-    }
-    if (drag) {
-      if (w) {
-        drag.b = +w.dataset.i;
-        markSel(drag.a, drag.b);
-      }
-      return;
-    }
-    if (tipWord && tipWord.phrase) {
-      clearTimeout(tipHideTimer);
-      return;
-    }
-    if (!w) {
-      hideTipSoon();
-      return;
-    }
-    if (w === tipWord) {
-      clearTimeout(tipHideTimer);
-      return;
-    }
-    wordTimer = setTimeout(() => showWord(w), HOVER_DELAY);
+    if (hovering && pointOf(ev) !== pointerAt) overWord(ev);
   });
 
   lineEl.addEventListener('mousedown', (ev) => {
@@ -150,7 +192,7 @@ const ACTIONS = {
   prev: () => jump(-1),
   repeat: () => jump(0),
   next: () => jump(1),
-  autopause: () => chrome.storage.sync.set({ autoPause: !settings.autoPause }),
+  autopause: () => chrome.storage.sync.set({ pauseOnHover: !settings.pauseOnHover }),
   star: () => toggleStar(),
   say: ({ button }) => say(button.dataset.text),
   sayline: () => current && sayLine(current.text),
@@ -179,6 +221,11 @@ function isolateFromSite() {
   }
 }
 
+const linesSoFar = () => {
+  const i = entries.indexOf(current);
+  return entries.slice(0, i < 0 ? entries.length : i + 1).slice(-25);
+};
+
 function bindAsk() {
   const ta = root.querySelector('.ask textarea');
   for (const t of ['keydown', 'keyup', 'keypress']) ta.addEventListener(t, (e) => e.stopPropagation());
@@ -197,7 +244,7 @@ function bindAsk() {
       const r = await ai('ask', {
         title: document.title.slice(0, 120),
         src: srcLang(),
-        before: entries.slice(-25).map((h) => h.text),
+        before: linesSoFar().map((h) => h.text),
         question: q,
       });
       ans.textContent = r.text;

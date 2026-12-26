@@ -119,12 +119,15 @@ const store = (() => {
         explanation: l.ex,
         hard: l.h || [],
         old: true,
+        foreign: !same,
       }));
       if (same)
         for (const l of rec.lines || [])
           if (l.tr && !lineCache.has(l.x))
             lineCache.set(l.x, { translation: l.tr, notes: l.n, hard: l.h || [] });
-      entries.unshift(...restored);
+      const fresh = entries.splice(0);
+      for (const e of [...fresh, ...restored])
+        if (!findKnown(e.text, e.t)) entries.splice(placeFor(e.t), 0, e);
       renderPanelList();
     } catch (e) {
       warn(e);
@@ -139,7 +142,6 @@ const store = (() => {
     entries.length = 0;
     current = null;
     pendingCue = null;
-    hold = false;
     for (let i = transcripts.length - 1; i >= 0; i--)
       if (Date.now() - transcripts[i].at > 60000) transcripts.splice(i, 1);
     renderPanelList();

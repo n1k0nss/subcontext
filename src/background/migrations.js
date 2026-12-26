@@ -24,3 +24,9 @@ async function migrateTo2() {
   await chrome.storage.sync.set(set);
   await chrome.storage.sync.remove(['targetLang', 'quickLang']);
 }
+
+async function mergePauseSettings() {
+  const { autoPause } = await chrome.storage.sync.get('autoPause');
+  if (autoPause) await chrome.storage.sync.set({ pauseOnHover: true });
+  if (autoPause !== undefined) await chrome.storage.sync.remove('autoPause');
+}

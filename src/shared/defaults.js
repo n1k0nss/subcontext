@@ -20,7 +20,6 @@ var SUBCTX_DEFAULTS = {
   keyPrev: 'KeyA',
   keyRepeat: 'KeyR',
   keyNext: 'KeyD',
-  autoPause: false,
   pauseOnHover: false,
 
   hideOriginal: true,

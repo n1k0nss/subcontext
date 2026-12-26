@@ -16,7 +16,7 @@
   });
 
   const start = () => setVideo(pickVideo());
-  settingsReady.then(() => {
+  settingsReady.catch(warn).then(() => {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
     else start();
   });

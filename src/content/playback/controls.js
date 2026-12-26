@@ -5,7 +5,9 @@ function navCues() {
   for (let i = transcripts.length - 1; i >= 0; i--) {
     if (
       transcripts[i].cues.some(
-        (c) => Math.abs(c.start - e.t) < 4 && (norm(c.text) === k || k.includes(norm(c.text))),
+        (c) =>
+          (Math.abs(c.start - e.t) < 4 || (e.t >= c.start && e.t <= c.end)) &&
+          (norm(c.text) === k || k.includes(norm(c.text))),
       )
     )
       return transcripts[i].cues;
@@ -13,19 +15,20 @@ function navCues() {
   return null;
 }
 
-function resetPause() {
-  hold = false;
-  pendingCue = null;
-  apDone = -1;
-  apCue = null;
-  apEntry = 0;
+let lastSeekAt = 0;
+
+function onSeek() {
   lastSeekAt = Date.now();
+  pendingCue = null;
+  hovering = false;
+  tipHovered = false;
+  if (wordTip) hideTipSoon(0);
 }
 
 function seekTo(t) {
   if (!video) return;
   t = Math.max(0, t);
-  resetPause();
+  onSeek();
   if (/(^|\.)netflix\.com$/.test(location.hostname))
     window.postMessage({ __subctx: true, type: 'seek', t }, location.origin);
   else video.currentTime = t;
@@ -38,41 +41,6 @@ function jump(dir) {
   let i = -1;
   for (let k = 0; k < list.length && list[k].start <= now; k++) i = k;
   const c = list[Math.max(0, i + dir)];
-  if (!c || (dir > 0 && i + 1 >= list.length)) return;
-  seekTo(c.start - 0.05);
+  if (c) seekTo(c.start - 0.05);
   if (video.paused) video.play().catch(() => {});
-}
-
-let hold = false,
-  apDone = -1,
-  apCue = null,
-  apEntry = 0,
-  lastSeekAt = 0;
-
-function holdPause() {
-  hold = true;
-  video.pause();
-}
-
-function releaseHold() {
-  if (!hold) return;
-  hold = false;
-  if (pendingCue) showPendingCue();
-  else onCue('', 'release');
-}
-
-function startAutoPause() {
-  setInterval(() => {
-    if (!settings.enabled || !settings.autoPause || !video || video.paused || !current) return;
-    const cues = navCues();
-    if (!cues) return;
-    const now = video.currentTime;
-    const c = cues.find((x) => now >= x.start && now < x.end);
-    if (c) apCue = c;
-    if (!apCue || apDone === apCue.start) return;
-    if (now >= apCue.end - 0.12 && now < apCue.end + 1.5) {
-      apDone = apCue.start;
-      holdPause();
-    }
-  }, 50);
 }

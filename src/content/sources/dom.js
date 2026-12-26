@@ -14,6 +14,7 @@ const KNOWN = [
   '.mejs-captions-layer',
   '.art-subtitle',
   '.dplayer-subtitle',
+  '[id^="pjs_"][id$="_subtitle"]',
 ];
 const GENERIC =
   '[class*="caption" i],[class*="subtitle" i],[class*="timedtext" i],[class*="cue" i],[id*="subtitle" i],[id*="caption" i]';
@@ -43,6 +44,19 @@ const cueText = (t) => /\p{L}/u.test(t) && !/^[\s\d:./%–-]+$/.test(t);
 const decorative = (v) => (v.muted && v.loop) || (v.duration > 0 && v.duration < 20);
 const generic = new WeakMap();
 
+function readYtSubs(el) {
+  const windows = [...el.querySelectorAll('.caption-window')].filter(
+    (w) => !w.querySelector('svg,img,button'),
+  );
+  const rolling = windows.find((w) => w.classList.contains('ytp-caption-window-rollup'));
+  if (rolling) {
+    const lines = [...rolling.querySelectorAll('.caption-visual-line')].map((l) => l.textContent.trim());
+    return { raw: lines.filter(Boolean).pop() || '', partial: true };
+  }
+  if (!el.querySelector('.caption-window')) return null;
+  return { raw: windows.map((w) => w.innerText || w.textContent).join('\n') };
+}
+
 function readDomSubs() {
   if (!video || (IS_YT && !store.key)) return null;
   const vr = video.getBoundingClientRect();
@@ -70,10 +84,13 @@ function readDomSubs() {
   const outer = els.filter((el) => !els.some((o) => o !== el && o.contains(el)));
   const texts = [];
   const cueEls = [];
+  let partial = false;
   for (const el of outer) {
     const known = el.matches(KNOWN_SEL);
     if (!known && !visible(el)) continue;
-    const t = SubParsers.clean((el.innerText || el.textContent || '').trim());
+    const yt = IS_YT && known && readYtSubs(el);
+    if (yt && yt.partial) partial = true;
+    const t = SubParsers.clean((yt ? yt.raw : el.innerText || el.textContent || '').trim());
     if (!known) {
       if (t.split('\n').length > 3 || t.length > 250 || (t && !cueText(t))) continue;
       const g = generic.get(el) || { last: null, changes: 0 };
@@ -87,7 +104,20 @@ function readDomSubs() {
     cueEls.push(el);
     if (t && t.length <= 400 && !texts.includes(t)) texts.push(t);
   }
-  return { text: texts.join('\n'), els: cueEls };
+  return { text: texts.join('\n'), els: cueEls, partial };
+}
+
+function rollingCueFor(domText) {
+  const cues = activeCues();
+  if (!cues || !video || !domText) return null;
+  const t = video.currentTime;
+  let i = -1;
+  while (i + 1 < cues.length && cues[i + 1].start <= t + 0.15) i++;
+  if (i < 0) return null;
+  const nearby = new Set(cues.slice(Math.max(0, i - 1), i + 2).flatMap((c) => units(c.text)));
+  const words = units(domText);
+  const hit = words.filter((w) => nearby.has(w)).length;
+  return hit >= words.length * 0.6 ? cues[i] : null;
 }
 
 function syncedCueFor(domText) {
@@ -104,7 +134,7 @@ function syncedCueFor(domText) {
   const cw = units(best.text);
   if (!cw.length) return null;
   const hit = cw.filter((w) => dw.has(w)).length / cw.length;
-  return hit >= 0.6 ? best.text : null;
+  return hit >= 0.6 ? best : null;
 }
 
 let domTimer = null;
@@ -122,21 +152,26 @@ const mo = new MutationObserver(() => {
   domTimer = setTimeout(() => {
     domTimer = null;
     if (!video || !video.isConnected) setVideo(pickVideo());
+    ensureUi();
     const r = readDomSubs();
     if (!r) return;
     domEls = r.els;
     applyHideDom();
-    const text = (r.text && syncedCueFor(r.text)) || r.text;
-    if (text || current) onCue(text, 'dom');
+    const cue = r.partial ? rollingCueFor(r.text) : syncedCueFor(r.text);
+    if (cue) onCue(cue.text, 'dom', { start: cue.start, end: cue.auto && cue.end });
+    else if (r.partial && transcripts.length && Date.now() - lastSeekAt < AFTER_SEEK_MS) return;
+    else if (r.text || current) onCue(r.text, 'dom', { partial: r.partial });
   }, 120);
 });
 
 const hiddenEls = new Set();
+const waitsForText = (el) => el.isConnected && !el.getClientRects().length;
 
 function applyHideDom() {
-  const want = settings.enabled && settings.hideOriginal ? new Set(domEls) : new Set();
+  const hide = settings.enabled && settings.hideOriginal;
+  const want = new Set(hide ? domEls : []);
   for (const el of hiddenEls)
-    if (!want.has(el)) {
+    if (!want.has(el) && !(hide && waitsForText(el))) {
       el.style.removeProperty('opacity');
       hiddenEls.delete(el);
     }
