@@ -32,7 +32,7 @@ var SUBCTX_OVERLAY_CSS = `
   .err { color: #ff9d94; }
   a { color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 
-  .tip { position: fixed; pointer-events: auto; background: var(--glass); backdrop-filter: blur(14px); color: #e8e8ee; padding: 12px 14px 13px; border-radius: 14px; border: 1px solid var(--edge);
+  .tip { transform: translateX(-50%); position: fixed; pointer-events: auto; background: var(--glass); backdrop-filter: blur(14px); color: #e8e8ee; padding: 12px 14px 13px; border-radius: 14px; border: 1px solid var(--edge);
          font-size: 14px; line-height: 1.42; width: max-content; min-width: 210px; max-width: 350px; display: none; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
   .tip.show { display: block; animation: pop .14s ease-out; }
   @keyframes pop { from { opacity: 0; } }

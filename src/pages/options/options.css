@@ -197,3 +197,13 @@ details .opt:first-of-type {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+#resetLook {
+  margin-top: 10px;
+}
+.actions {
+  margin-top: 14px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}

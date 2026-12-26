@@ -1,3 +1,5 @@
+const HOVER_DELAY = 350;
+
 function bindUi() {
   keepPlayerFocus();
   bindLine();
@@ -44,12 +46,8 @@ function bindLine() {
     pausedByUs = false;
     if (pendingCue)
       setTimeout(() => {
-        if (hovering || tipHovered || drag) return;
-        if (!pendingCue || hold) return;
-        current = pendingCue;
-        pendingCue = null;
-        renderLine();
-        if (altShown) translateEntry(current);
+        if (hovering || tipHovered || drag || hold || !pendingCue) return;
+        showPendingCue();
       }, 300);
   });
 
@@ -79,7 +77,7 @@ function bindLine() {
       clearTimeout(tipHideTimer);
       return;
     }
-    wordTimer = setTimeout(() => showWord(w), 350);
+    wordTimer = setTimeout(() => showWord(w), HOVER_DELAY);
   });
 
   lineEl.addEventListener('mousedown', (ev) => {
@@ -123,35 +121,32 @@ function bindLine() {
   });
 }
 
+const ACTIONS = {
+  panel: () => togglePanel(),
+  close: () => togglePanel(false),
+  tab: ({ button }) => showTab(button.dataset.tab),
+  setup: () => notify({ type: 'openSetup' }),
+  allhist: () => notify({ type: 'openHistory', key: store.key }),
+  prev: () => jump(-1),
+  repeat: () => jump(0),
+  next: () => jump(1),
+  autopause: () => chrome.storage.sync.set({ autoPause: !settings.autoPause }),
+  star: () => toggleStar(),
+  say: ({ button }) => say(button.dataset.text),
+  sayline: () => current && sayLine(current.text),
+  explain: () => current && explainEntry(current),
+  tr: ({ entry }) => entry && translateEntry(entry),
+  ex: ({ entry }) => entry && explainEntry(entry),
+  seek: ({ entry }) => entry && seekTo(entry.t - 0.3),
+};
+
 function bindActions() {
   root.addEventListener('click', (ev) => {
-    const a = ev.target.closest('[data-a]');
-    if (!a) return;
+    const button = ev.target.closest('[data-a]');
+    if (!button) return;
     ev.stopPropagation();
-    const act = a.dataset.a;
-    const div = a.closest('[data-id]');
-    const entry = div && entries.find((h) => String(h.id) === div.dataset.id);
-    if (act === 'panel') togglePanel();
-    else if (act === 'close') togglePanel(false);
-    else if (act === 'explain' && current) explainEntry(current);
-    else if (act === 'setup') chrome.runtime.sendMessage({ type: 'openSetup' });
-    else if (act === 'prev') jump(-1);
-    else if (act === 'repeat') jump(0);
-    else if (act === 'next') jump(1);
-    else if (act === 'autopause') chrome.storage.sync.set({ autoPause: !settings.autoPause });
-    else if (act === 'sayline' && current) sayLine(current.text);
-    else if (act === 'star') toggleStar();
-    else if (act === 'allhist') chrome.runtime.sendMessage({ type: 'openHistory', key: store.key });
-    else if (act === 'tab') {
-      idiomsVisible = a.dataset.tab === 'idioms';
-      root.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t === a));
-      listEl.hidden = idiomsVisible;
-      root.querySelector('.idioms').hidden = !idiomsVisible;
-      if (idiomsVisible) renderIdioms();
-    } else if (act === 'tr' && entry) translateEntry(entry);
-    else if (act === 'ex' && entry) explainEntry(entry);
-    else if (act === 'say') say(a.dataset.text);
-    else if (act === 'seek' && entry && video) seekTo(entry.t - 0.3);
+    const id = button.closest('[data-id]')?.dataset.id;
+    ACTIONS[button.dataset.a]({ button, entry: entries.find((e) => String(e.id) === id) });
   });
 }
 

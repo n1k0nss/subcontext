@@ -6,7 +6,7 @@ let panelOpen = false;
 function ensureUi() {
   if (host || !document.body) return;
   host = document.createElement('subctx-root');
-  root = host.attachShadow({ mode: 'open' });
+  root = host.attachShadow({ mode: 'closed' });
   const btn = (cls, a, key, icon) =>
     `<button class="${cls}" data-a="${a}" data-i18n-title="${key}">${subctxIcon(icon)}</button>`;
   root.innerHTML = `<style>${SUBCTX_OVERLAY_CSS}</style>

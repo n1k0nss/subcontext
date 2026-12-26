@@ -1,43 +1,41 @@
+const QUICK_CACHE_SIZE = 2000;
+const MYMEMORY_ERROR = /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID (SOURCE|TARGET) LANGUAGE|IS AN INVALID/i;
 const quickCache = new Map();
 
-async function handleQuick(kind, d) {
+async function getJson(url) {
+  const res = await fetch(url);
+  return res.ok ? res.json() : null;
+}
+
+async function lookUpWord({ word }) {
+  const url = 'https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word.toLowerCase());
+  const entry = (await getJson(url))?.[0];
+  if (!entry) return null;
+  const phonetics = (entry.phonetics || []).filter((p) => p.text);
+  const american = phonetics.find((p) => /-us\./.test(p.audio || '')) || phonetics[0];
+  return {
+    word: entry.word,
+    ipa: american?.text || entry.phonetic || '',
+    pos: [...new Set((entry.meanings || []).map((m) => m.partOfSpeech))].slice(0, 3),
+  };
+}
+
+async function translateOnline({ text, from, to }) {
+  const code = (c) => (c === 'zh' ? 'zh-CN' : c);
+  const query = new URLSearchParams({ q: text.slice(0, 450), langpair: `${code(from)}|${code(to)}` });
+  const reply = await getJson('https://api.mymemory.translated.net/get?' + query);
+  const translated = reply?.responseData?.translatedText;
+  return translated && !MYMEMORY_ERROR.test(translated) ? { text: translated } : null;
+}
+
+const QUICK_SOURCES = { dict: lookUpWord, mt: translateOnline };
+
+async function handleQuick(kind, data) {
   if (!(await hasConsent())) return null;
-  const key = kind + '|' + JSON.stringify(d);
+  const key = kind + '|' + JSON.stringify(data);
   if (quickCache.has(key)) return quickCache.get(key);
-  let result = null;
-  if (kind === 'dict') {
-    const res = await fetch(
-      'https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(d.word.toLowerCase()),
-    );
-    if (res.ok) {
-      const j = await res.json();
-      const e = Array.isArray(j) ? j[0] : null;
-      if (e) {
-        const ph = (e.phonetics || []).filter((p) => p.text);
-        const us = ph.find((p) => /-us\./.test(p.audio || '')) || ph[0];
-        result = {
-          word: e.word,
-          ipa: (us && us.text) || e.phonetic || '',
-          pos: [...new Set((e.meanings || []).map((m) => m.partOfSpeech))].slice(0, 3),
-        };
-      }
-    }
-  } else if (kind === 'mt') {
-    const code = (c) => (c === 'zh' ? 'zh-CN' : c);
-    const res = await fetch(
-      'https://api.mymemory.translated.net/get?q=' +
-        encodeURIComponent(d.text.slice(0, 450)) +
-        '&langpair=' +
-        encodeURIComponent(code(d.from) + '|' + code(d.to)),
-    );
-    if (res.ok) {
-      const j = await res.json();
-      const x = j && j.responseData && j.responseData.translatedText;
-      if (x && !/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID (SOURCE|TARGET) LANGUAGE|IS AN INVALID/i.test(x))
-        result = { text: x };
-    }
-  }
+  const result = await QUICK_SOURCES[kind](data);
   if (result) quickCache.set(key, result);
-  if (quickCache.size > 2000) quickCache.delete(quickCache.keys().next().value);
+  if (quickCache.size > QUICK_CACHE_SIZE) quickCache.delete(quickCache.keys().next().value);
   return result;
 }

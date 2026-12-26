@@ -2,8 +2,7 @@ const memCache = new Map();
 
 async function handleAi(task, data) {
   const s = await getSettings();
-  if (!(await hasConsent())) throw new Error('NO_CONSENT');
-  if (!s.apiKey && s.provider !== 'custom') throw new Error('NO_KEY');
+  await requireAccess(s);
   const key = JSON.stringify([task, s.provider, s.baseUrl, s.model, subctxTarget(s), data]);
   if (memCache.has(key) && !data.test) return memCache.get(key);
   const p = buildPrompt(task, data, s);

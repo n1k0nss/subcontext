@@ -134,6 +134,8 @@ var SUBCTX_STRINGS_EN = {
   ai_ok: 'AI is connected. Test translation: “{x}”',
   ai_need_key: 'Paste a key first.',
   ai_bad_url: 'The API address should look like https://api.example.com/v1',
+  ai_insecure_url:
+    'The address must start with https://, otherwise your key could be intercepted. http:// is only accepted for a service on your computer or home network.',
   ai_no_perm: 'Without permission for {o} the extension cannot reach this service.',
   ai_status_on: 'Connected',
   ai_status_off: 'Not connected',

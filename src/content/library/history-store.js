@@ -1,7 +1,14 @@
 const store = (() => {
+  const URL_CHECK_MS = 1000;
+  const SAVE_DELAY_MS = 2500;
+  const MIN_LINES = 5;
+  const MIN_SECONDS = 10;
+  const MAX_EPISODES = 80;
+  const MAX_LINES = 800;
+  const MAX_CACHE = 2000;
+
   let key = '',
-    timer = null,
-    sepShown = false;
+    timer = null;
   function episodeKey() {
     if (!/^https?:$/.test(location.protocol)) return '';
     const u = new URL(location.href);
@@ -29,17 +36,20 @@ const store = (() => {
     if (recorded) return true;
     const fresh = entries.filter((h) => !h.old);
     const ts = fresh.map((h) => h.t);
-    return new Set(fresh.map((h) => norm(h.text))).size >= 5 && Math.max(...ts) - Math.min(...ts) >= 10;
+    return (
+      new Set(fresh.map((h) => norm(h.text))).size >= MIN_LINES &&
+      Math.max(...ts) - Math.min(...ts) >= MIN_SECONDS
+    );
   }
   let meta = { title: '', url: '' };
   function dirty() {
     if (episodeKey() === key) meta = { title: cleanTitle(), url: location.href };
-    if (key && !timer) timer = setTimeout(save, 2500);
+    if (key && !timer) timer = setTimeout(save, SAVE_DELAY_MS);
   }
   async function save() {
     clearTimeout(timer);
     timer = null;
-    const id0 = key;
+    const savedKey = key;
     if (!key || !entries.some((h) => !h.old) || !worthSaving()) return;
     try {
       const seen = new Set();
@@ -64,30 +74,32 @@ const store = (() => {
         if (wanted.has(t) && v && v.translation) cache.push([t, v.translation, v.notes || [], v.hard || []]);
       const idioms = new Set(lines.flatMap((l) => l.n.map((n) => norm(n.phrase)))).size;
       const rec = {
-        key: id0,
+        key: savedKey,
         ...meta,
         updated: Date.now(),
         target: subctxTarget(settings),
         level: settings.level,
         src: srcLang(),
-        lines: lines.slice(-800),
-        cache: cache.slice(-2000),
+        lines: lines.slice(-MAX_LINES),
+        cache: cache.slice(-MAX_CACHE),
       };
       recorded = true;
       const { episodes = [] } = await chrome.storage.local.get({ episodes: [] });
-      const idx = episodes.filter((e) => e.key !== id0);
+      const idx = episodes.filter((e) => e.key !== savedKey);
       idx.unshift({
-        key: id0,
+        key: savedKey,
         title: rec.title,
         url: rec.url,
         updated: rec.updated,
         count: rec.lines.length,
         idioms,
       });
-      const drop = idx.splice(80);
-      await chrome.storage.local.set({ ['ep:' + id0]: rec, episodes: idx });
+      const drop = idx.splice(MAX_EPISODES);
+      await chrome.storage.local.set({ ['ep:' + savedKey]: rec, episodes: idx });
       if (drop.length) await chrome.storage.local.remove(drop.map((e) => 'ep:' + e.key));
-    } catch (_) {}
+    } catch (e) {
+      warn(e);
+    }
   }
   async function load(k) {
     try {
@@ -114,7 +126,9 @@ const store = (() => {
             lineCache.set(l.x, { translation: l.tr, notes: l.n, hard: l.h || [] });
       entries.unshift(...restored);
       renderPanelList();
-    } catch (_) {}
+    } catch (e) {
+      warn(e);
+    }
   }
   function reset() {
     everLive = false;
@@ -126,7 +140,6 @@ const store = (() => {
     current = null;
     pendingCue = null;
     hold = false;
-    sepShown = false;
     for (let i = transcripts.length - 1; i >= 0; i--)
       if (Date.now() - transcripts[i].at > 60000) transcripts.splice(i, 1);
     renderPanelList();
@@ -143,25 +156,18 @@ const store = (() => {
     if (k) load(k);
   }
   return {
-    init() {
+    start() {
       check();
-      setInterval(check, 1000);
+      setInterval(check, URL_CHECK_MS);
       window.addEventListener('pagehide', save);
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) save();
       });
     },
     dirty,
-    save,
     get key() {
       return key;
     },
     title: cleanTitle,
-    get sepShown() {
-      return sepShown;
-    },
-    set sepShown(v) {
-      sepShown = v;
-    },
   };
 })();

@@ -2,14 +2,11 @@
   if (window.__subctxContent) return;
   window.__subctxContent = true;
 
-  const ready = initSettings();
+  initSettings();
   initVocabulary();
-  initStats();
   initQuickTranslator();
-  initPrefetch();
   initVideo();
   initFileSource();
-  initAutoPause();
   initRoot();
   initKeyboard();
 
@@ -18,11 +15,8 @@
     if (msg.type === 'alt') setAlt(!!msg.on);
   });
 
-  const start = () => {
-    store.init();
-    setVideo(pickVideo());
-  };
-  ready.then(() => {
+  const start = () => setVideo(pickVideo());
+  settingsReady.then(() => {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
     else start();
   });

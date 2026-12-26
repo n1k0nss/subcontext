@@ -5,6 +5,7 @@ function siteSubsOff() {
 
 const READABLE_PLAYERS =
   '.html5-video-player, .watch-video, [data-uia="player"], .atvwebplayersdk-overlays-container, .btm-media-client-element, .video-js, .jwplayer, .plyr, .shaka-video-container';
+const LIVE_TIMEOUT_MS = 6000;
 let everLive = false;
 let lastShownAt = 0;
 
@@ -19,11 +20,13 @@ function initFileSource() {
     transcripts.push({ url: d.url, cues, at: Date.now() });
     if (transcripts.length > 6) transcripts.shift();
   });
+}
 
+function startFileSync() {
   setInterval(() => {
     if (!settings.enabled || !video || video.paused || !transcripts.length) return;
     if (everLive || siteSubsOff() || document.querySelector(READABLE_PLAYERS)) return;
-    if (Date.now() - lastSourceAt < 6000) return;
+    if (Date.now() - lastSourceAt < LIVE_TIMEOUT_MS) return;
     const t = video.currentTime;
     const cues = transcripts[transcripts.length - 1].cues;
     const c = cues.find((x) => t >= x.start && t <= x.end);

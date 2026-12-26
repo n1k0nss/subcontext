@@ -29,7 +29,7 @@ function visible(el) {
 
 const KNOWN_SEL = KNOWN.join(',');
 const NOT_CUE =
-  'nav,header,footer,figure,figcaption,article,button,[role="button"],[role="menu"],[role="menuitem"],[role="menuitemradio"],[role="listbox"],[role="option"],[role="dialog"],[role="tooltip"],[role="radiogroup"],[aria-haspopup],select,label,nav,ul,ol,' +
+  'nav,header,footer,figure,figcaption,article,button,[role="button"],[role="menu"],[role="menuitem"],[role="menuitemradio"],[role="listbox"],[role="option"],[role="dialog"],[role="tooltip"],[role="radiogroup"],[aria-haspopup],select,label,ul,ol,' +
   '[class*="menu" i],[class*="setting" i],[class*="select" i],[class*="option" i],[class*="dropdown" i],[class*="popup" i],[class*="popover" i],[class*="picker" i],[class*="switch" i],[class*="toggle" i],[class*="control" i]';
 const INTERACTIVE =
   'button,input,select,textarea,a[href],li,[role="menuitem"],[role="menuitemradio"],[role="option"],[role="radio"],[role="checkbox"],[tabindex]';

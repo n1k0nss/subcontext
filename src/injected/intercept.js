@@ -6,7 +6,7 @@
     /(\.vtt|\.srt|\.ttml|\.dfxp|\.xml|timedtext|caption|subtitle|subs?[\/_?=-]|texttrack|webvtt)/i;
   const MAX = 4 * 1024 * 1024;
   const NEVER =
-    /event-stream|ndjson|x-ndjson|multipart|octet-stream|image\/|video\/|audio\/|font\/|html|javascript|css|protobuf|grpc|wasm/i;
+    /event-stream|ndjson|multipart|octet-stream|image\/|video\/|audio\/|font\/|html|javascript|css|protobuf|grpc|wasm/i;
   const SUB_TYPE = /vtt|ttml|srt|dfxp|xml|text\/plain/i;
 
   function looksLikeSubs(text) {

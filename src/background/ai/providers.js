@@ -1,3 +1,6 @@
+const ANTHROPIC_API = 'https://api.anthropic.com/v1';
+const NOT_TEXT_MODEL =
+  /embed|image|tts|audio|live|whisper|dall-e|moderation|veo|imagen|transcribe|realtime|robotics|computer-use/i;
 let geminiEffort = 'minimal';
 
 function apiBase(s) {
@@ -15,6 +18,13 @@ function anthropicHeaders(s) {
   };
 }
 
+function openAiHeaders(s) {
+  return {
+    'content-type': 'application/json',
+    ...(s.apiKey ? { authorization: `Bearer ${s.apiKey}` } : {}),
+  };
+}
+
 function apiError(res, data) {
   const err = Array.isArray(data) ? data[0]?.error : data.error;
   const msg = (typeof err === 'string' ? err : err?.message) || `HTTP ${res.status}`;
@@ -28,91 +38,76 @@ function apiError(res, data) {
   return new Error(msg);
 }
 
-async function callModel(s, { sys, user, json, maxTokens }) {
-  if (!s.apiKey && s.provider !== 'custom') throw new Error('NO_KEY');
-  let res, data;
-  if (s.provider === 'anthropic') {
-    res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: anthropicHeaders(s),
-      body: JSON.stringify({
-        model: s.model || DEFAULT_MODEL.anthropic,
-        max_tokens: maxTokens || 1200,
-        system: sys,
-        messages: [{ role: 'user', content: user }],
-      }),
-    });
-    data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      if (res.status === 429) await serviceSaidStop();
-      throw apiError(res, data);
-    }
-    return (data.content || [])
-      .filter((b) => b.type === 'text')
-      .map((b) => b.text)
-      .join('');
-  }
+async function requestJson(url, headers, body) {
+  const res = await fetch(url, body ? { method: 'POST', headers, body: JSON.stringify(body) } : { headers });
+  return { res, data: await res.json().catch(() => ({})) };
+}
 
+async function checkReply({ res, data }) {
+  if (res.ok) return data;
+  if (res.status === 429) await pauseRequests();
+  throw apiError(res, data);
+}
+
+async function callAnthropic(s, { sys, user, maxTokens }) {
+  const reply = await requestJson(`${ANTHROPIC_API}/messages`, anthropicHeaders(s), {
+    model: s.model || DEFAULT_MODEL.anthropic,
+    max_tokens: maxTokens,
+    system: sys,
+    messages: [{ role: 'user', content: user }],
+  });
+  const data = await checkReply(reply);
+  return (data.content || [])
+    .filter((b) => b.type === 'text')
+    .map((b) => b.text)
+    .join('');
+}
+
+const effortRejected = ({ res, data }) =>
+  res.status === 400 && /reason|think|effort|budget/i.test(JSON.stringify(data));
+
+async function callOpenAi(s, { sys, user, json }) {
+  const isGemini = s.provider === 'gemini';
   const body = {
-    model: s.model || DEFAULT_MODEL[s.provider] || '',
+    model: s.model || DEFAULT_MODEL[s.provider],
     messages: [
       { role: 'system', content: sys },
       { role: 'user', content: user },
     ],
   };
   if (!body.model) throw new Error('NO_MODEL');
-  if (s.provider === 'gemini') body.reasoning_effort = geminiEffort;
-  if (json && s.provider === 'gemini') body.response_format = { type: 'json_object' };
-  const headers = { 'content-type': 'application/json' };
-  if (s.apiKey) headers.authorization = `Bearer ${s.apiKey}`;
-  const post = async () => {
-    res = await fetch(`${apiBase(s)}/chat/completions`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(body),
-    });
-    data = await res.json().catch(() => ({}));
-  };
-  await post();
-  if (
-    res.status === 400 &&
-    body.reasoning_effort === 'minimal' &&
-    /reason|think|effort|budget/i.test(JSON.stringify(data))
-  ) {
+  if (isGemini) body.reasoning_effort = geminiEffort;
+  if (isGemini && json) body.response_format = { type: 'json_object' };
+
+  const send = () => requestJson(`${apiBase(s)}/chat/completions`, openAiHeaders(s), body);
+  let reply = await send();
+  if (body.reasoning_effort === 'minimal' && effortRejected(reply)) {
     geminiEffort = body.reasoning_effort = 'low';
-    await post();
+    reply = await send();
   }
-  if (!res.ok) {
-    if (res.status === 429) await serviceSaidStop();
-    throw apiError(res, data);
-  }
+  const data = await checkReply(reply);
   return data.choices?.[0]?.message?.content || '';
+}
+
+const callModel = (s, prompt) =>
+  s.provider === 'anthropic' ? callAnthropic(s, prompt) : callOpenAi(s, prompt);
+
+async function requireAccess(s) {
+  if (!(await hasConsent())) throw new Error('NO_CONSENT');
+  if (!s.apiKey && s.provider !== 'custom') throw new Error('NO_KEY');
 }
 
 async function listModels() {
   const s = await getSettings();
-  if (!(await hasConsent())) throw new Error('NO_CONSENT');
-  if (!s.apiKey && s.provider !== 'custom') throw new Error('NO_KEY');
-  const url =
-    s.provider === 'anthropic' ? 'https://api.anthropic.com/v1/models?limit=100' : `${apiBase(s)}/models`;
-  const headers =
+  await requireAccess(s);
+  const { res, data } =
     s.provider === 'anthropic'
-      ? anthropicHeaders(s)
-      : s.apiKey
-        ? { authorization: `Bearer ${s.apiKey}` }
-        : {};
-  const res = await fetch(url, { headers });
-  const data = await res.json().catch(() => ({}));
+      ? await requestJson(`${ANTHROPIC_API}/models?limit=100`, anthropicHeaders(s))
+      : await requestJson(`${apiBase(s)}/models`, openAiHeaders(s));
   if (!res.ok) throw apiError(res, data);
   const ids = (data.data || [])
     .map((m) => String(m.id || '').replace(/^models\//, ''))
-    .filter(Boolean)
-    .filter(
-      (id) =>
-        !/embed|image|tts|audio|live|whisper|dall-e|moderation|veo|imagen|transcribe|realtime|robotics|computer-use/i.test(
-          id,
-        ),
-    )
+    .filter((id) => id && !NOT_TEXT_MODEL.test(id))
     .filter((id) => s.provider !== 'gemini' || /^gem/i.test(id));
   return [...new Set(ids)].sort();
 }

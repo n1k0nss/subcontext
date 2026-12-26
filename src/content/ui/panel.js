@@ -12,16 +12,20 @@ function entryHtml(e) {
 const emptyHtml = () =>
   `<div class="empty">${esc(t('panel_empty', { key: lineKeyLabel(settings.lineKey) }))}</div>`;
 
+let nowMarked = false;
+
+function separator(key) {
+  const el = document.createElement('div');
+  el.className = 'sep';
+  el.textContent = t(key);
+  listEl.appendChild(el);
+}
+
 function renderPanelList() {
   if (!listEl) return;
   listEl.innerHTML = entries.length ? '' : emptyHtml();
-  store.sepShown = false;
-  if (entries.length && entries[0].old) {
-    const sep = document.createElement('div');
-    sep.className = 'sep';
-    sep.textContent = t('earlier');
-    listEl.appendChild(sep);
-  }
+  nowMarked = false;
+  if (entries.length && entries[0].old) separator('earlier');
   entries.forEach(appendEntry);
   listEl.scrollTop = listEl.scrollHeight;
   if (idiomsVisible) renderIdioms();
@@ -51,12 +55,9 @@ function renderIdioms() {
 function appendEntry(e) {
   if (!listEl) return;
   listEl.querySelector('.empty')?.remove();
-  if (!e.old && !store.sepShown && entries.some((h) => h.old)) {
-    store.sepShown = true;
-    const sep = document.createElement('div');
-    sep.className = 'sep';
-    sep.textContent = t('now');
-    listEl.appendChild(sep);
+  if (!e.old && !nowMarked && entries.some((h) => h.old)) {
+    nowMarked = true;
+    separator('now');
   }
   const div = document.createElement('div');
   div.className = 'e' + (e.old ? ' old' : '');
@@ -84,13 +85,14 @@ function markCurrent() {
   if (current) listEl.querySelector(`.e[data-id="${current.id}"]`)?.classList.add('cur');
 }
 
+const TOGGLE_GUARD_MS = 400;
 let lastToggle = 0;
 
 function togglePanel(force) {
   ensureUi();
   if (!panel) return;
   if (force === undefined) {
-    if (Date.now() - lastToggle < 400) return;
+    if (Date.now() - lastToggle < TOGGLE_GUARD_MS) return;
     lastToggle = Date.now();
   }
   panelOpen = force ?? !panelOpen;
@@ -98,6 +100,14 @@ function togglePanel(force) {
   syncControls();
   panel.classList.toggle('open', panelOpen);
   if (panelOpen) listEl.scrollTop = listEl.scrollHeight;
+}
+
+function showTab(name) {
+  idiomsVisible = name === 'idioms';
+  root.querySelectorAll('.tab').forEach((el) => el.classList.toggle('on', el.dataset.tab === name));
+  listEl.hidden = idiomsVisible;
+  root.querySelector('.idioms').hidden = !idiomsVisible;
+  if (idiomsVisible) renderIdioms();
 }
 
 function syncControls() {
@@ -120,6 +130,6 @@ async function explainEntry(e) {
   updateEntry(e);
   store.dirty();
   if (!panelOpen) togglePanel(true);
-  if (idiomsVisible) root.querySelector('.tab[data-tab="lines"]').click();
+  if (idiomsVisible) showTab('lines');
   listEl.querySelector(`.e[data-id="${e.id}"]`)?.scrollIntoView({ block: 'nearest' });
 }

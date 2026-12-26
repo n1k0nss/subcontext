@@ -42,11 +42,7 @@ function starItem(word, st) {
   };
 }
 
-const vocabSend = (m) => {
-  try {
-    chrome.runtime.sendMessage({ type: 'vocab', ...m }).catch(() => {});
-  } catch (_) {}
-};
+const vocabSend = (m) => notify({ type: 'vocab', ...m });
 
 function toggleStar() {
   if (!tipData) return;

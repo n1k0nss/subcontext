@@ -51,11 +51,7 @@ let tipRunAi = null,
   aiTimer = null;
 const AI_DELAY = 900;
 
-function showTip(word, r, ident, immediate) {
-  if (!current) return;
-  clearTimeout(tipHideTimer);
-  tipWord = ident;
-  const isPhrase = !!ident.phrase;
+function placeTip(r) {
   wordTip.style.left = Math.max(180, Math.min((r.left + r.right) / 2, window.innerWidth - 180)) + 'px';
   if (settings.position === 'top') {
     wordTip.style.top = r.bottom + 6 + 'px';
@@ -64,7 +60,14 @@ function showTip(word, r, ident, immediate) {
     wordTip.style.top = '';
     wordTip.style.bottom = Math.max(4, window.innerHeight - r.top + 6) + 'px';
   }
-  wordTip.style.transform = 'translateX(-50%)';
+}
+
+function showTip(word, r, ident, immediate) {
+  if (!current) return;
+  clearTimeout(tipHideTimer);
+  tipWord = ident;
+  const isPhrase = !!ident.phrase;
+  placeTip(r);
 
   const st = { quick: null, dict: null, ai: null, aiErr: null, note: null, hard: null, phrase: isPhrase };
   const k = norm(word);
@@ -72,9 +75,7 @@ function showTip(word, r, ident, immediate) {
   st.hard = (current.hard || []).find((h) => norm(h.w) === k) || null;
   st.note =
     (current.notes || []).find(
-      (n) =>
-        norm(n.phrase).split(' ').join(' ').includes(k) &&
-        (isPhrase || norm(n.phrase).split(' ').includes(k)),
+      (n) => norm(n.phrase).includes(k) && (isPhrase || norm(n.phrase).split(' ').includes(k)),
     ) || null;
   const draw = () => {
     if (tipWord === ident) wordTip.innerHTML = wordHtml(word, st);

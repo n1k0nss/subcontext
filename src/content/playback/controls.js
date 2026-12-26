@@ -50,15 +50,11 @@ function holdPause() {
 function releaseHold() {
   if (!hold) return;
   hold = false;
-  if (pendingCue) {
-    current = pendingCue;
-    pendingCue = null;
-    renderLine();
-    if (settings.autoTranslate || altShown) translateEntry(current);
-  } else onCue('', 'release');
+  if (pendingCue) showPendingCue();
+  else onCue('', 'release');
 }
 
-function initAutoPause() {
+function startAutoPause() {
   setInterval(() => {
     if (!settings.enabled || !settings.autoPause || !video || video.paused || !current) return;
     const cues = navCues();

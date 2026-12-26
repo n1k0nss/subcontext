@@ -19,19 +19,32 @@ function pickVideo() {
 function setVideo(v) {
   if (!v || v === video || v.closest(PREVIEW)) return;
   video = v;
-  v.addEventListener('play', () => {
-    if (v === video) releaseHold();
-  });
   hookTracks(v);
   ensureUi();
   observeDom();
+  startWatching();
+}
+
+let watching = false;
+
+async function startWatching() {
+  if (watching) return;
+  watching = true;
+  await settingsReady;
+  store.start();
+  startStats();
+  startPrefetch();
+  startFileSync();
+  startAutoPause();
 }
 
 function initVideo() {
   document.addEventListener(
     'play',
     (e) => {
-      if (e.target instanceof HTMLVideoElement) setVideo(e.target);
+      if (!(e.target instanceof HTMLVideoElement)) return;
+      setVideo(e.target);
+      if (e.target === video) releaseHold();
     },
     true,
   );

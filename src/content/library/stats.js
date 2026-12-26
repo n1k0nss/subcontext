@@ -1,17 +1,18 @@
+const STAT_IDLE_MS = 20000;
+const STAT_FLUSH_MS = 30000;
 const stat = { lines: 0, looks: 0, sec: 0 };
 
 function flushStats() {
   if (!stat.lines && !stat.looks && !stat.sec) return;
-  try {
-    chrome.runtime.sendMessage({ type: 'stat', data: { ...stat } }).catch(() => {});
-  } catch (_) {}
+  notify({ type: 'stat', data: { ...stat } });
   stat.lines = stat.looks = stat.sec = 0;
 }
 
-function initStats() {
+function startStats() {
   setInterval(() => {
-    if (video && !video.paused && !document.hidden && Date.now() - lastShownAt < 20000) stat.sec++;
+    const watching = video && !video.paused && !document.hidden;
+    if (watching && Date.now() - lastShownAt < STAT_IDLE_MS) stat.sec++;
   }, 1000);
-  setInterval(flushStats, 30000);
+  setInterval(flushStats, STAT_FLUSH_MS);
   window.addEventListener('pagehide', flushStats);
 }

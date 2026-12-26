@@ -1,3 +1,4 @@
+const ALT_DELAY = 120;
 let altShown = false,
   altTimer = null,
   altWant = false;
@@ -13,7 +14,7 @@ function setAlt(on) {
       altShown = true;
       lineEl && lineEl.classList.add('alt');
       if (current) translateEntry(current);
-    }, 120);
+    }, ALT_DELAY);
   } else {
     altShown = false;
     lineEl && lineEl.classList.remove('alt');
@@ -25,20 +26,15 @@ function broadcastAlt(on) {
   broadcast({ type: 'alt', on });
 }
 
-const typing = (e) => {
-  const el = e.composedPath ? e.composedPath()[0] : e.target;
-  return !!(
-    el &&
-    el.nodeType === 1 &&
-    (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
-  );
-};
+const isTextField = (el) =>
+  !!el && el.nodeType === 1 && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+const typing = (e) => isTextField(e.target === host ? root.activeElement : e.composedPath()[0]);
 
 function initKeyboard() {
   window.addEventListener(
     'keydown',
     (e) => {
-      if (!settings.enabled) return;
+      if (!e.isTrusted || !settings.enabled) return;
       if (e.key === settings.lineKey) {
         if (!e.repeat) broadcastAlt(true);
         if (e.key === 'Alt') e.preventDefault();
@@ -51,7 +47,7 @@ function initKeyboard() {
   window.addEventListener(
     'keyup',
     (e) => {
-      if (e.key !== settings.lineKey) return;
+      if (!e.isTrusted || e.key !== settings.lineKey) return;
       broadcastAlt(false);
       if (e.key === 'Alt') e.preventDefault();
     },
@@ -63,6 +59,7 @@ function initKeyboard() {
     'keydown',
     (e) => {
       if (
+        !e.isTrusted ||
         !settings.enabled ||
         !settings.hotkeys ||
         !video ||
@@ -86,7 +83,8 @@ function initKeyboard() {
   window.addEventListener(
     'keydown',
     (e) => {
-      if (!settings.enabled || !e.altKey || e.ctrlKey || e.metaKey || e.code !== 'KeyS') return;
+      if (!e.isTrusted || !settings.enabled || !e.altKey || e.ctrlKey || e.metaKey || e.code !== 'KeyS')
+        return;
       e.preventDefault();
       e.stopPropagation();
       broadcast({ type: 'toggle-panel' });

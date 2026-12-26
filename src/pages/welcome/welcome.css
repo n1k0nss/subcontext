@@ -210,3 +210,20 @@ h1 {
     font-size: 19px;
   }
 }
+
+#need {
+  margin-top: 10px;
+}
+#reloadHint {
+  margin-top: 16px;
+}
+#agree {
+  margin-left: auto;
+}
+.foot .button + .button.primary {
+  margin-left: auto;
+}
+
+#skip[hidden] + #keyNext {
+  margin-left: auto;
+}

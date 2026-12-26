@@ -1,5 +1,7 @@
+let settingsReady = null;
+
 function initSettings() {
-  const ready = chrome.storage.sync.get(SUBCTX_DEFAULTS).then((s) => {
+  settingsReady = chrome.storage.sync.get(SUBCTX_DEFAULTS).then((s) => {
     settings = { ...settings, ...s };
     I18N.set(settings.uiLang);
     applySettings();
@@ -38,8 +40,6 @@ function initSettings() {
     }
     applySettings();
   });
-
-  return ready;
 }
 
 function hexA(hex, pct) {

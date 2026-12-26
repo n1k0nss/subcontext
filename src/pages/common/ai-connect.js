@@ -5,9 +5,15 @@ const PRESETS = [
   ['Ollama', 'http://localhost:11434/v1'],
 ];
 
+const LOCAL_HOST =
+  /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[^.]+\.local)$/;
+const isSafeApiUrl = (url) =>
+  url.protocol === 'https:' || (url.protocol === 'http:' && LOCAL_HOST.test(url.hostname));
+
 async function aiConnect(el, onChange) {
   let saved = await syncGet();
   saved.apiKey = (await chrome.storage.local.get({ apiKey: '' })).apiKey;
+  let { apiOrigins } = await chrome.storage.local.get({ apiOrigins: [] });
   let prov = saved.provider,
     models = [];
 
@@ -88,16 +94,15 @@ async function aiConnect(el, onChange) {
       baseUrl = q('.f-url').value.trim().replace(/\/+$/, '');
       let origin;
       try {
-        const u = new URL(baseUrl);
-        if (!/^https?:$/.test(u.protocol)) throw 0;
-        origin = u.origin + '/*';
+        const url = new URL(baseUrl);
+        if (!isSafeApiUrl(url)) return msg(t('ai_insecure_url'), 'bad');
+        origin = url.origin + '/*';
       } catch (_) {
         return msg(t('ai_bad_url'), 'bad');
       }
       if (!NOT_SITES.has(origin)) {
-        const { apiOrigins } = aiConnect.origins || { apiOrigins: [] };
-        aiConnect.origins = { apiOrigins: [...new Set([...apiOrigins, origin])] };
-        chrome.storage.local.set(aiConnect.origins);
+        apiOrigins = [...new Set([...apiOrigins, origin])];
+        chrome.storage.local.set({ apiOrigins });
         if (!(await chrome.permissions.request({ origins: [origin] })))
           return msg(t('ai_no_perm', { o: origin.replace('/*', '') }), 'bad');
       }
@@ -159,7 +164,6 @@ async function aiConnect(el, onChange) {
   el.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.classList.contains('f-key')) connect();
   });
-  aiConnect.origins = await chrome.storage.local.get({ apiOrigins: [] });
   render();
   if (saved.apiKey || saved.provider === 'custom') loadModels();
   return { render };

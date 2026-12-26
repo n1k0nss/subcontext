@@ -1,7 +1,15 @@
+const PREFETCH_AHEAD = 12;
+const PREFETCH_BATCH = 25;
+const PREFETCH_IDLE_MS = 30000;
+const PREFETCH_PAUSE_MS = 60000;
 let prefetchBusy = false,
   prefetchPauseUntil = 0;
 
-function initPrefetch() {
+function pausePrefetch() {
+  prefetchPauseUntil = Date.now() + PREFETCH_PAUSE_MS;
+}
+
+function startPrefetch() {
   setInterval(() => {
     if (
       !settings.enabled ||
@@ -12,14 +20,14 @@ function initPrefetch() {
       document.hidden
     )
       return;
-    if (siteSubsOff() || Date.now() - lastShownAt > 30000) return;
+    if (siteSubsOff() || Date.now() - lastShownAt > PREFETCH_IDLE_MS) return;
     const cues = activeCues();
     if (!cues) return;
     const t = video.currentTime;
-    let idx = cues.findIndex((c) => c.end >= t);
+    const idx = cues.findIndex((c) => c.end >= t);
     if (idx < 0) return;
     let first = -1;
-    for (let i = idx; i < Math.min(cues.length, idx + 12); i++) {
+    for (let i = idx; i < Math.min(cues.length, idx + PREFETCH_AHEAD); i++) {
       if (!skipPrefetch(cues[i].text)) {
         first = i;
         break;
@@ -27,7 +35,7 @@ function initPrefetch() {
     }
     if (first < 0) return;
     const texts = [];
-    for (let i = first; i < cues.length && texts.length < 25; i++) {
+    for (let i = first; i < cues.length && texts.length < PREFETCH_BATCH; i++) {
       const x = cues[i].text;
       if (!skipPrefetch(x) && !texts.includes(x)) texts.push(x);
     }
@@ -36,9 +44,7 @@ function initPrefetch() {
       texts,
       cues.slice(Math.max(0, first - 6), first).map((c) => c.text),
     )
-      .catch(() => {
-        prefetchPauseUntil = Date.now() + 60000;
-      })
+      .catch(pausePrefetch)
       .finally(() => {
         prefetchBusy = false;
       });

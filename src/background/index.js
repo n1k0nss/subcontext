@@ -25,7 +25,7 @@ if (typeof importScripts === 'function') {
 chrome.storage.onChanged.addListener((ch, area) => {
   if (['uiLang', 'provider', 'apiKey', 'consent'].some((k) => k in ch)) updateBadge();
   if ((area === 'local' && ch.apiKey) || (area === 'sync' && (ch.provider || ch.baseUrl))) {
-    resetTimes();
+    resetLimits();
   }
 });
 

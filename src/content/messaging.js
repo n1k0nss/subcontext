@@ -1,34 +1,27 @@
-function ai(task, data) {
-  return new Promise((resolve, reject) => {
-    try {
-      chrome.runtime.sendMessage({ type: 'ai', task, data }, (r) => {
-        if (chrome.runtime.lastError) return reject(new Error(chrome.runtime.lastError.message));
-        if (!r) return reject(new Error('NO_REPLY'));
-        r.ok ? resolve(r.result) : reject(new Error(r.error));
-      });
-    } catch (e) {
-      reject(new Error('RELOAD'));
-    }
-  });
+async function request(message) {
+  let reply;
+  try {
+    reply = await chrome.runtime.sendMessage(message);
+  } catch (_) {
+    throw new Error('RELOAD');
+  }
+  if (!reply) throw new Error('NO_REPLY');
+  if (!reply.ok) throw new Error(reply.error);
+  return reply.result;
 }
 
+const ai = (task, data) => request({ type: 'ai', task, data });
+const bg = (kind, data) => request({ type: 'quick', kind, data }).catch(() => null);
 const errText = (e) => I18N.errText(e);
 
-function bg(kind, data) {
-  return new Promise((resolve) => {
-    try {
-      chrome.runtime.sendMessage({ type: 'quick', kind, data }, (r) => {
-        if (chrome.runtime.lastError || !r || !r.ok) return resolve(null);
-        resolve(r.result);
-      });
-    } catch {
-      resolve(null);
-    }
-  });
-}
-
-function broadcast(payload) {
+function notify(message) {
   try {
-    chrome.runtime.sendMessage({ type: 'broadcast', payload }).catch(() => {});
+    chrome.runtime.sendMessage(message).catch(() => {});
   } catch (_) {}
 }
+
+function warn(error) {
+  if (chrome.runtime?.id) console.warn('SubContext:', error);
+}
+
+const broadcast = (payload) => notify({ type: 'broadcast', payload });
