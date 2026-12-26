@@ -168,7 +168,9 @@ async function sites() {
     if (!confirm(t('s_clear_q'))) return;
     const all = await chrome.storage.local.get(null);
     await chrome.storage.local.remove(
-      Object.keys(all).filter((k) => k.startsWith('ep:') || ['episodes', 'vocab', 'stats'].includes(k)),
+      Object.keys(all).filter(
+        (k) => k.startsWith('ep:') || ['episodes', 'vocab', 'stats', 'subSpots'].includes(k),
+      ),
     );
     toast(t('s_cleared'));
   });

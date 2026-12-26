@@ -58,10 +58,18 @@ function readYtSubs(el) {
   return { raw: windows.map((w) => w.innerText || w.textContent).join('\n') };
 }
 
+function shown(el, vr) {
+  const r = el.getBoundingClientRect();
+  if (!r.width && !r.height) return false;
+  return r.right >= vr.left && r.left <= vr.right && r.bottom >= vr.top && r.top <= vr.bottom;
+}
+
 function readDomSubs() {
   if (!video || (IS_YT && !store.key)) return null;
   const vr = video.getBoundingClientRect();
-  const sel = KNOWN_SEL + (settings.genericDetect && !IS_YT && !decorative(video) ? ',' + GENERIC : '');
+  const spot = canDetect() ? spotSel() : '';
+  const sel = KNOWN_SEL + (canDetect() ? ',' + GENERIC : '') + (spot && ',' + spot);
+  const isSpot = (el) => !!spot && el.matches(spot);
   let els;
   try {
     els = deepAll(sel);
@@ -72,17 +80,24 @@ function readDomSubs() {
     if (isOurs(el) || el.querySelector('video')) return false;
     const known = el.matches(KNOWN_SEL);
     if (el.closest(PREVIEW)) return false;
-    if (!known && (!cueName(el) || el.closest(NOT_CUE) || el.querySelector(INTERACTIVE))) return false;
+    if (known) return shown(el, vr);
+    if (isSpot(el)) return fitsVideo(el, vr) && plainBox(el);
+    if (!cueName(el) || el.closest(NOT_CUE) || el.querySelector(INTERACTIVE)) return false;
+    if (!shown(el, vr)) return false;
     const r = el.getBoundingClientRect();
-    if (!r.width && !r.height) return false;
-    if (r.right < vr.left || r.left > vr.right || r.bottom < vr.top || r.top > vr.bottom) return false;
-    if (known) return true;
     if (r.height > vr.height * 0.3 || r.width < 20) return false;
     const cy = (r.top + r.bottom) / 2 - vr.top;
     if (cy < vr.height * 0.45 && cy > vr.height * 0.22) return false;
     return true;
   });
-  const outer = els.filter((el) => !els.some((o) => o !== el && o.contains(el)));
+  const rank = (el) => (el.matches(KNOWN_SEL) ? 2 : isSpot(el) ? 1 : 0);
+  const outer = els.filter(
+    (el) =>
+      !els.some((o) => {
+        if (o === el || (!o.contains(el) && !el.contains(o))) return false;
+        return rank(o) > rank(el) || (rank(o) === rank(el) && o.contains(el));
+      }),
+  );
   const texts = [];
   const cueEls = [];
   let partial = false;
@@ -92,17 +107,22 @@ function readDomSubs() {
     const yt = IS_YT && known && readYtSubs(el);
     if (yt && yt.partial) partial = true;
     const t = SubParsers.clean((yt ? yt.raw : el.innerText || el.textContent || '').trim());
-    if (!known) {
-      if (t.split('\n').length > 3 || t.length > 250 || (t && !cueText(t))) continue;
+    if (isSpot(el) && !known) {
+      if (lineCount(t) > 4 || t.length > 250 || (t && !cueText(t))) continue;
+      checkSpot(t);
+    } else if (!known) {
+      if (lineCount(t) > 3 || t.length > 250 || (t && !cueText(t))) continue;
       const g = generic.get(el) || { last: null, changes: 0 };
       if (t !== g.last) {
         if (g.last !== null && video && !video.paused) g.changes++;
         g.last = t;
       }
       generic.set(el, g);
-      if (g.changes < 2) continue;
+      if (g.changes < 2 && !(wordy(t) && inSubtitleFile(t))) continue;
+      if (t) learn(pathOf(el), false);
     }
     cueEls.push(el);
+    hideAtOnce.add(known ? KNOWN.find((s) => el.matches(s)) : pathOf(el));
     if (t && t.length <= 400 && !texts.includes(t)) texts.push(t);
   }
   return { text: texts.join('\n'), els: cueEls, partial };
@@ -151,12 +171,15 @@ function observeDom() {
   shadowRoots.forEach(observeRoot);
 }
 
-const mo = new MutationObserver(() => {
+const mo = new MutationObserver((records) => {
+  hideNew(records);
+  noteChanges(records);
   if (domTimer || !settings.enabled) return;
   domTimer = setTimeout(() => {
     domTimer = null;
     if (!video || !video.isConnected) setVideo(pickVideo());
     ensureUi();
+    findSpots();
     const r = readDomSubs();
     if (!r) return;
     domEls = r.els;
@@ -164,12 +187,42 @@ const mo = new MutationObserver(() => {
     const cue = r.partial ? rollingCueFor(r.text) : syncedCueFor(r.text);
     if (cue) onCue(cue.text, 'dom', { start: cue.start, end: cue.auto && cue.end });
     else if (r.partial && transcripts.length && Date.now() - lastSeekAt < AFTER_SEEK_MS) return;
-    else if (r.text || current) onCue(r.text, 'dom', { partial: r.partial });
+    else if (r.text || (current && (everLive || r.els.length))) onCue(r.text, 'dom', { partial: r.partial });
   }, 120);
 });
 
 const hiddenEls = new Set();
-const waitsForText = (el) => el.isConnected && !el.getClientRects().length;
+const hideAtOnce = new Set(IS_YT ? [] : KNOWN);
+
+function waitsForText(el) {
+  const r = el.getBoundingClientRect();
+  return el.isConnected && (!r.width || !r.height || !el.textContent.trim());
+}
+
+function hideEl(el) {
+  if (isOurs(el) || hiddenEls.has(el)) return;
+  el.style.setProperty('opacity', '0', 'important');
+  hiddenEls.add(el);
+}
+
+function hideNew(records) {
+  if (!hideAtOnce.size || !settings.enabled || !settings.hideOriginal) return;
+  const sel = [...hideAtOnce].filter(Boolean).join(',');
+  if (!sel || !video) return;
+  const found = new Set();
+  for (const r of records) {
+    const at = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+    const outer = at && at.closest(sel);
+    if (outer) found.add(outer);
+    for (const n of r.addedNodes)
+      if (n.nodeType === 1) n.querySelectorAll(sel).forEach((el) => found.add(el));
+    for (const n of r.addedNodes) if (n.nodeType === 1 && n.matches(sel)) found.add(n);
+  }
+  if (!found.size) return;
+  const vr = video.getBoundingClientRect();
+  for (const el of found)
+    if (el.matches(KNOWN_SEL) ? shown(el, vr) : fitsVideo(el, vr) && plainBox(el)) hideEl(el);
+}
 
 function applyHideDom() {
   const hide = settings.enabled && settings.hideOriginal;
@@ -179,9 +232,5 @@ function applyHideDom() {
       el.style.removeProperty('opacity');
       hiddenEls.delete(el);
     }
-  for (const el of want)
-    if (!hiddenEls.has(el)) {
-      el.style.setProperty('opacity', '0', 'important');
-      hiddenEls.add(el);
-    }
+  want.forEach(hideEl);
 }

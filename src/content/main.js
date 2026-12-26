@@ -19,8 +19,10 @@
     scanShadow();
     setVideo(pickVideo());
   };
-  settingsReady.catch(warn).then(() => {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-    else start();
-  });
+  Promise.all([settingsReady, loadSpots()])
+    .catch(warn)
+    .then(() => {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+      else start();
+    });
 })();

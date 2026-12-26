@@ -1,4 +1,5 @@
-const CLEAR_DELAY_MS = 400;
+const CLEAR_DELAY_MS = 600;
+const SHORT_GAP_S = 1.2;
 const REWIND_WINDOW = 3.5;
 const SAME_LINE_WINDOW = 15;
 const FLASH_MS = 500;
@@ -51,6 +52,12 @@ function dropFlash(entry) {
   stat.lines--;
 }
 
+function clearDelay() {
+  const t = video ? video.currentTime : 0;
+  const next = video && !video.paused && cuesNear(activeCues() || [], t - 0.3, t + SHORT_GAP_S)[0];
+  return next ? Math.max(CLEAR_DELAY_MS, (next.start - t) * 1000 + 400) : CLEAR_DELAY_MS;
+}
+
 function clearLineSoon() {
   if (clearTimer || !current) return;
   clearTimer = setTimeout(() => {
@@ -58,7 +65,7 @@ function clearLineSoon() {
     if (lineHeld()) return;
     current = null;
     renderLine();
-  }, CLEAR_DELAY_MS);
+  }, clearDelay());
 }
 
 function growCurrent(text, partial) {

@@ -45,7 +45,7 @@ src/
 
 ## Як проходить субтитр
 
-1. `content/sources/` знаходить текст трьома способами: доріжки `<video>`, елементи сторінки, перехоплені файли.
+1. `content/sources/` знаходить текст трьома способами: доріжки `<video>`, елементи сторінки, перехоплені файли. На незнайомих сайтах блок субтитрів шукає `detect.js`: текст поверх відео збігається з файлом або поводиться як субтитри. Знайдене місце запам'ятовується для сайту.
 2. `onCue()` у `playback/cues.js` відсіює повтори й викликає `addHistory()`.
 3. `renderLine()` малює рядок, слова обгорнуті в `<span class="w">`.
 4. Наведення мишки → `showTip()` у `ui/tooltip.js`: одразу швидкий переклад, через 0,9 с запит до ШІ.
@@ -58,7 +58,7 @@ src/
 | Де | Що |
 |---|---|
 | `storage.sync` | налаштування з `defaults.js` |
-| `storage.local` | `apiKey`, `consent`, `vocab`, `stats`, `apiOrigins`, `episodes` (список), `ep:<ключ>` (репліки відео) |
+| `storage.local` | `apiKey`, `consent`, `vocab`, `stats`, `apiOrigins`, `episodes` (список), `ep:<ключ>` (репліки відео), `subSpots` (де субтитри на сайті) |
 | `storage.session` | `limits` — час останніх запитів і пауза після відмови сервісу |
 
 ## Типові зміни
@@ -67,7 +67,7 @@ src/
 |---|---|
 | Нове налаштування | `shared/defaults.js` → поле з таким самим `id` в `options.html` → тексти в `i18n/uk.js` та `en.js` |
 | Нова мова інтерфейсу | `i18n/<код>.js` → `STRINGS` в `i18n.js` → manifest, `background/index.js`, теги `<script>` у сторінках → вибір `uiLang` → `_locales/` |
-| Новий відеосайт | `matches` в обох блоках `content_scripts`; якщо плеєр особливий, селектор у `KNOWN` (`sources/dom.js`) |
+| Новий відеосайт | `matches` в обох блоках `content_scripts`; селектор у `KNOWN` (`sources/dom.js`) потрібен, лише якщо `detect.js` не впорався |
 | Змінити промпт | `background/ai/prompts.js` |
 | Новий сервіс ШІ | `background/ai/providers.js` і `pages/common/ai-connect.js` |
 | Новий файл у `content/` | дописати в `manifest.json`, перед `main.js` |

@@ -6,9 +6,15 @@ let shadowRoots = [];
 
 const deepAll = (sel) => [document, ...shadowRoots].flatMap((r) => [...r.querySelectorAll(sel)]);
 
+function innerRoot(el) {
+  if (el.shadowRoot || el === host || !(el instanceof HTMLElement)) return el.shadowRoot;
+  const closed = chrome.dom?.openOrClosedShadowRoot(el);
+  return closed && closed.querySelector('video') ? closed : null;
+}
+
 function findShadowRoots(from) {
   for (const el of from.querySelectorAll('*')) {
-    const inner = el.shadowRoot;
+    const inner = innerRoot(el);
     if (!inner) continue;
     if (!shadowRoots.includes(inner)) {
       shadowRoots.push(inner);
