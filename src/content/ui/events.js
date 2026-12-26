@@ -1,4 +1,6 @@
 const HOVER_DELAY = 350;
+const PAUSE_DELAY = 120;
+const RESUME_DELAY = 300;
 
 function bindUi() {
   keepPlayerFocus();
@@ -26,13 +28,34 @@ function keepPlayerFocus() {
   );
 }
 
+let pauseTimer = null,
+  resumeTimer = null;
+
+function startReading() {
+  clearTimeout(resumeTimer);
+  clearTimeout(pauseTimer);
+  pauseTimer = setTimeout(() => {
+    if (!settings.pauseOnHover || !video || video.paused) return;
+    video.pause();
+    pausedByUs = true;
+  }, PAUSE_DELAY);
+}
+
+function stopReadingSoon() {
+  clearTimeout(pauseTimer);
+  clearTimeout(resumeTimer);
+  resumeTimer = setTimeout(() => {
+    if (hovering || tipHovered || drag) return;
+    if (pausedByUs && video && video.paused) video.play().catch(() => {});
+    pausedByUs = false;
+    if (pendingCue && !hold) showPendingCue();
+  }, RESUME_DELAY);
+}
+
 function bindLine() {
   lineEl.addEventListener('mouseenter', () => {
     hovering = true;
-    if (settings.pauseOnHover && video && !video.paused) {
-      video.pause();
-      pausedByUs = true;
-    }
+    startReading();
   });
   lineEl.addEventListener('mouseleave', () => {
     hovering = false;
@@ -42,13 +65,7 @@ function bindLine() {
       tipRunAi = null;
     }
     hideTipSoon();
-    if (pausedByUs && video && video.paused) video.play().catch(() => {});
-    pausedByUs = false;
-    if (pendingCue)
-      setTimeout(() => {
-        if (hovering || tipHovered || drag || hold || !pendingCue) return;
-        showPendingCue();
-      }, 300);
+    stopReadingSoon();
   });
 
   lineEl.addEventListener('mouseover', (ev) => {
@@ -99,6 +116,7 @@ function bindLine() {
       if (!drag) return;
       const { a, b } = drag;
       drag = null;
+      if (!hovering) stopReadingSoon();
       if (a !== b) showPhrase(a, b);
       else {
         anchorIdx = a;
@@ -114,10 +132,12 @@ function bindLine() {
   wordTip.addEventListener('mouseenter', () => {
     tipHovered = true;
     clearTimeout(tipHideTimer);
+    startReading();
   });
   wordTip.addEventListener('mouseleave', () => {
     tipHovered = false;
     hideTipSoon(150);
+    stopReadingSoon();
   });
 }
 

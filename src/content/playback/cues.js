@@ -1,4 +1,5 @@
 const CLEAR_DELAY_MS = 400;
+const SEEK_GUARD_MS = 500;
 const REWIND_WINDOW = 3.5;
 const LIVE_BATCH = 8;
 const MAX_ENTRIES = 600;
@@ -8,7 +9,7 @@ let pendingCue = null;
 let staleText = '',
   lastRaw = '';
 
-const lineHeld = () => hovering || drag || hold;
+const lineHeld = () => hovering || tipHovered || drag || hold;
 
 function showPendingCue() {
   current = pendingCue;
@@ -18,8 +19,9 @@ function showPendingCue() {
 }
 
 function lineEnded(text, source) {
-  if (!settings.autoPause || source === 'file' || !current || lineHeld()) return false;
+  if (!settings.autoPause || source === 'file' || !current || hold) return false;
   if (!video || video.paused || apEntry === current.id) return false;
+  if (video.seeking || Date.now() - lastSeekAt < SEEK_GUARD_MS) return false;
   return norm(text) !== norm(current.text) && !siteSubsOff() && !navCues();
 }
 
@@ -50,7 +52,8 @@ function acceptText(raw) {
 
 function onCue(raw, source) {
   if (!settings.enabled) return;
-  if (hovering && lineEl && !lineEl.matches(':hover')) hovering = false;
+  if (hovering && !lineEl.matches(':hover')) hovering = false;
+  if (tipHovered && !wordTip.matches(':hover')) tipHovered = false;
   if (source !== 'file') lastSourceAt = Date.now();
 
   const text = acceptText(raw);

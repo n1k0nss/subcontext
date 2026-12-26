@@ -13,13 +13,19 @@ function navCues() {
   return null;
 }
 
-function seekTo(t) {
-  if (!video) return;
-  t = Math.max(0, t);
+function resetPause() {
   hold = false;
   pendingCue = null;
   apDone = -1;
+  apCue = null;
   apEntry = 0;
+  lastSeekAt = Date.now();
+}
+
+function seekTo(t) {
+  if (!video) return;
+  t = Math.max(0, t);
+  resetPause();
   if (/(^|\.)netflix\.com$/.test(location.hostname))
     window.postMessage({ __subctx: true, type: 'seek', t }, location.origin);
   else video.currentTime = t;
@@ -40,7 +46,8 @@ function jump(dir) {
 let hold = false,
   apDone = -1,
   apCue = null,
-  apEntry = 0;
+  apEntry = 0,
+  lastSeekAt = 0;
 
 function holdPause() {
   hold = true;

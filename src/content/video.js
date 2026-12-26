@@ -39,12 +39,22 @@ async function startWatching() {
 }
 
 function initVideo() {
+  for (const type of ['seeking', 'seeked'])
+    document.addEventListener(
+      type,
+      (e) => {
+        if (e.target === video) resetPause();
+      },
+      true,
+    );
   document.addEventListener(
     'play',
     (e) => {
       if (!(e.target instanceof HTMLVideoElement)) return;
       setVideo(e.target);
-      if (e.target === video) releaseHold();
+      if (e.target !== video) return;
+      pausedByUs = false;
+      releaseHold();
     },
     true,
   );
