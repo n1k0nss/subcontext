@@ -46,8 +46,12 @@ function ensureUi() {
 
 function mountHost() {
   if (!host) return;
-  const fs = document.fullscreenElement || document.webkitFullscreenElement;
-  const target = fs && !(fs instanceof HTMLVideoElement) ? fs : document.body || document.documentElement;
+  let fs = document.fullscreenElement || document.webkitFullscreenElement;
+  while (fs?.shadowRoot?.fullscreenElement) fs = fs.shadowRoot.fullscreenElement;
+  const target =
+    fs && !(fs instanceof HTMLVideoElement)
+      ? fs.shadowRoot || fs
+      : document.body || document.documentElement;
   if (host.parentNode !== target) target.appendChild(host);
 }
 

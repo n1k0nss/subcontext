@@ -14,10 +14,11 @@ const KNOWN = [
   '.mejs-captions-layer',
   '.art-subtitle',
   '.dplayer-subtitle',
+  '.np-subs',
   '[id^="pjs_"][id$="_subtitle"]',
 ];
 const GENERIC =
-  '[class*="caption" i],[class*="subtitle" i],[class*="timedtext" i],[class*="cue" i],[id*="subtitle" i],[id*="caption" i]';
+  '[class*="caption" i],[class*="subtitle" i],[class*="timedtext" i],[class*="cue" i],[class*="subs" i],[id*="subtitle" i],[id*="caption" i]';
 
 function isOurs(el) {
   return el === host || (host && host.contains(el));
@@ -37,7 +38,7 @@ const INTERACTIVE =
 
 function cueName(el) {
   const n = ((el.getAttribute('class') || '') + ' ' + (el.id || '')).replace(/([a-z])([A-Z])/g, '$1-$2');
-  return /subtitle|timedtext/i.test(n) || /(^|[^a-z])(cues?|captions?)([^a-z]|$)/i.test(n);
+  return /subtitle|timedtext/i.test(n) || /(^|[^a-z])(cues?|captions?|subs)([^a-z]|$)/i.test(n);
 }
 
 const cueText = (t) => /\p{L}/u.test(t) && !/^[\s\d:./%–-]+$/.test(t);
@@ -63,7 +64,7 @@ function readDomSubs() {
   const sel = KNOWN_SEL + (settings.genericDetect && !IS_YT && !decorative(video) ? ',' + GENERIC : '');
   let els;
   try {
-    els = [...document.querySelectorAll(sel)];
+    els = deepAll(sel);
   } catch {
     return null;
   }
@@ -141,10 +142,13 @@ let domTimer = null;
 let domEls = [];
 let observing = false;
 
+const observeRoot = (r) => mo.observe(r, { childList: true, subtree: true, characterData: true });
+
 function observeDom() {
   if (observing || !document.documentElement) return;
   observing = true;
-  mo.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  observeRoot(document.documentElement);
+  shadowRoots.forEach(observeRoot);
 }
 
 const mo = new MutationObserver(() => {

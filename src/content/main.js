@@ -15,7 +15,10 @@
     if (msg.type === 'alt') setAlt(!!msg.on);
   });
 
-  const start = () => setVideo(pickVideo());
+  const start = () => {
+    scanShadow();
+    setVideo(pickVideo());
+  };
   settingsReady.catch(warn).then(() => {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
     else start();

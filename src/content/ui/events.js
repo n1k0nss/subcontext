@@ -44,7 +44,7 @@ function trackPointer() {
     (e) => {
       pointerMoved = pointOf(e) !== pointerAt;
       pointerAt = pointOf(e);
-      if (pointerMoved && e.target !== host) resumedByHand = false;
+      if (pointerMoved && !e.composedPath().includes(host)) resumedByHand = false;
     },
     { capture: true, passive: true },
   );

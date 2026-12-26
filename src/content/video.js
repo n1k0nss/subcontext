@@ -1,8 +1,35 @@
 const PREVIEW =
   '#video-preview, ytd-video-preview, #inline-preview-player, ytd-miniplayer:not([active]), .previewModal--player_container';
 
+const SCAN_MS = 1500;
+let shadowRoots = [];
+
+const deepAll = (sel) => [document, ...shadowRoots].flatMap((r) => [...r.querySelectorAll(sel)]);
+
+function findShadowRoots(from) {
+  for (const el of from.querySelectorAll('*')) {
+    const inner = el.shadowRoot;
+    if (!inner) continue;
+    if (!shadowRoots.includes(inner)) {
+      shadowRoots.push(inner);
+      listenTo(inner);
+      if (observing) observeRoot(inner);
+    }
+    findShadowRoots(inner);
+  }
+}
+
+function scanShadow() {
+  if (IS_YT || document.hidden || !settings.enabled) return;
+  if (video && video.isConnected && !video.paused) return;
+  shadowRoots = shadowRoots.filter((r) => r.host.isConnected);
+  findShadowRoots(document);
+  const v = pickVideo();
+  if (v && (!video || !video.isConnected || (!v.paused && video.paused))) setVideo(v);
+}
+
 function pickVideo() {
-  const vids = [...document.querySelectorAll('video')].filter((v) => {
+  const vids = deepAll('video').filter((v) => {
     const r = v.getBoundingClientRect();
     return r.width > 160 && r.height > 90 && !v.closest(PREVIEW);
   });
@@ -37,16 +64,16 @@ async function startWatching() {
   startFileSync();
 }
 
-function initVideo() {
+function listenTo(target) {
   for (const type of ['seeking', 'seeked'])
-    document.addEventListener(
+    target.addEventListener(
       type,
       (e) => {
         if (e.target === video) onSeek();
       },
       true,
     );
-  document.addEventListener(
+  target.addEventListener(
     'play',
     (e) => {
       if (!(e.target instanceof HTMLVideoElement)) return;
@@ -56,11 +83,16 @@ function initVideo() {
     },
     true,
   );
-  document.addEventListener(
+  target.addEventListener(
     'loadedmetadata',
     (e) => {
       if (e.target instanceof HTMLVideoElement && !video) setVideo(pickVideo());
     },
     true,
   );
+}
+
+function initVideo() {
+  listenTo(document);
+  setInterval(scanShadow, SCAN_MS);
 }

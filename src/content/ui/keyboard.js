@@ -28,7 +28,7 @@ function broadcastAlt(on) {
 
 const isTextField = (el) =>
   !!el && el.nodeType === 1 && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
-const typing = (e) => isTextField(e.target === host ? root.activeElement : e.composedPath()[0]);
+const typing = (e) => isTextField(e.composedPath()[0] === host ? root.activeElement : e.composedPath()[0]);
 
 function initKeyboard() {
   window.addEventListener(
