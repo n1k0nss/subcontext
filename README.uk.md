@@ -66,4 +66,8 @@
 
 ## Для розробки
 
-Структура проєкту, схеми роботи й типові зміни описані в [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+Структура проєкту, схеми роботи й типові зміни описані в [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Тести: `node --test`.
+
+## Ліцензія
+
+[MIT](LICENSE)

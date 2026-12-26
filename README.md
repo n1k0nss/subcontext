@@ -2,6 +2,8 @@
 
 Browser extension that explains subtitles while you watch. Hover a word and see what it means in this very scene.
 
+[![Tests](https://github.com/n1k0nss/subcontext/actions/workflows/tests.yml/badge.svg)](https://github.com/n1k0nss/subcontext/actions/workflows/tests.yml)
+
 [Українською](README.uk.md) · [Privacy policy](https://n1k0nss.github.io/subcontext/privacy/) · [Report a bug](https://github.com/n1k0nss/subcontext/issues)
 
 ![Word translation over the subtitles](docs/images/word.png)
@@ -48,3 +50,14 @@ Context-aware translation runs on an AI service: Google Gemini, Anthropic Claude
 ## Tech
 
 Manifest V3, plain JavaScript, no dependencies and no build step. Project structure is described in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (Ukrainian).
+
+```
+node --test
+python tools/build.py
+```
+
+The first command runs the tests, the second builds the Chrome and Firefox archives in `dist/`.
+
+## License
+
+[MIT](LICENSE)

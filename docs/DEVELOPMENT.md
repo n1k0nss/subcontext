@@ -11,6 +11,7 @@ icons/
 privacy/               політика конфіденційності, вона ж сторінка GitHub Pages
 docs/                  ця документація та знімки екрана
 tools/build.py         архіви для Chrome і Firefox у dist/
+tests/                 тести, запуск: node --test
 src/
   shared/              спільне для всіх частин
     defaults.js        усі налаштування та їхні початкові значення
@@ -89,6 +90,6 @@ src/
 ## Випуск версії
 
 1. Підняти `version` у `manifest.json`.
-2. `python tools/build.py`.
+2. `node --test`, потім `python tools/build.py`.
 3. Перевірити YouTube і Netflix: слово, Alt, клавіші A/R/D, автопауза, історія.
 4. Завантажити архів із `dist/`.
