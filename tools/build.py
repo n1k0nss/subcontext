@@ -8,7 +8,7 @@ DIST = ROOT / 'dist'
 FOLDERS = ('_locales', 'icons', 'privacy', 'src')
 GECKO = {
     'id': 'subcontext@subcontext.extension',
-    'strict_min_version': '128.0',
+    'strict_min_version': '140.0',
     'data_collection_permissions': {'required': ['websiteContent', 'authenticationInfo']},
 }
 
