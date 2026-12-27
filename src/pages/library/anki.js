@@ -22,7 +22,8 @@ async function sendToAnki(cards) {
     throw new Error('OFF');
   }
   if (!access || access.permission !== 'granted') throw new Error('DENIED');
-  await ankiCall('createDeck', { deck: ANKI_DECK });
+  const decks = [...new Set(cards.map(deckFor))];
+  for (const deck of decks) await ankiCall('createDeck', { deck });
   if (!(await ankiCall('modelNames')).includes(ANKI_MODEL)) {
     await ankiCall('createModel', {
       modelName: ANKI_MODEL,
@@ -37,14 +38,14 @@ async function sendToAnki(cards) {
       ],
     });
   }
-  const out = { a: 0, d: 0 };
+  const out = { a: 0, d: 0, ids: [], deck: decks.map((d) => d.split('::').pop()).join('», «') };
   for (let k = 0; k < cards.length; k += 50) {
     const actions = cards.slice(k, k + 50).map((c) => ({
       action: 'addNote',
       version: 6,
       params: {
         note: {
-          deckName: ANKI_DECK,
+          deckName: deckFor(c),
           modelName: ANKI_MODEL,
           tags: ['subcontext'],
           options: { allowDuplicate: false },
@@ -56,8 +57,14 @@ async function sendToAnki(cards) {
       const err = r && r.error;
       if (err && !/duplicate/i.test(err)) throw new Error(err);
       if (err || r === null) out.d++;
-      else out.a++;
+      else {
+        out.a++;
+        out.ids.push(r && r.result ? r.result : r);
+      }
     }
   }
   return out;
 }
+
+const showInAnki = (ids) =>
+  ankiCall('guiBrowse', { query: ids.length ? 'nid:' + ids.join(',') : `deck:${ANKI_DECK}` });

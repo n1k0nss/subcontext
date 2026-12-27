@@ -20,11 +20,19 @@
         </div>
         <a class="button" href="../options/options.html" data-i18n="s_title"></a>
       </header>
-      <div class="bar" id="tools">
-        <input type="search" id="q" /><button id="anki" class="primary" data-i18n="l_to_anki"></button
-        ><button id="file" data-i18n="l_file"></button><button id="csv" data-i18n="l_csv"></button>
+      <div class="top">
+        <div class="bar" id="tools">
+          <input type="search" id="q" />
+          <div class="send">
+            <button id="anki" class="primary" data-i18n="l_to_anki"></button
+            ><select id="deck" data-i18n-title="l_deck"></select
+            ><input type="text" id="deckNew" maxlength="60" data-i18n-ph="l_deck_ph" hidden />
+          </div>
+          <button id="quizlet" data-i18n="l_quizlet"></button><button id="file" data-i18n="l_file"></button
+          ><button id="csv" data-i18n="l_csv"></button>
+        </div>
+        <div class="msg" id="note" role="status"></div>
       </div>
-      <div class="msg" id="note" role="status"></div>
       <div class="cols" id="colsEps">
         <aside id="eps"></aside>
         <section id="view"></section>
@@ -46,6 +54,8 @@
     <script src="anki.js"></script>
     <script src="files.js"></script>
     <script src="data.js"></script>
+    <script src="decks.js"></script>
+    <script src="picks.js"></script>
     <script src="episodes.js"></script>
     <script src="vocabulary.js"></script>
     <script src="stats.js"></script>

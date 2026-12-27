@@ -169,7 +169,7 @@ async function sites() {
     const all = await chrome.storage.local.get(null);
     await chrome.storage.local.remove(
       Object.keys(all).filter(
-        (k) => k.startsWith('ep:') || ['episodes', 'vocab', 'stats', 'subSpots'].includes(k),
+        (k) => k.startsWith('ep:') || ['episodes', 'vocab', 'stats', 'subSpots', 'ankiKnown'].includes(k),
       ),
     );
     toast(t('s_cleared'));

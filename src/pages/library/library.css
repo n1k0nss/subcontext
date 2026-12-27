@@ -24,7 +24,7 @@ header .button {
   margin: 26px 0 16px;
 }
 .bar input[type='search'] {
-  width: 300px;
+  width: 230px;
   margin-right: auto;
 }
 .bar h2 {
@@ -275,8 +275,163 @@ th {
   border-bottom: 1px solid var(--edge);
   font-variant-numeric: tabular-nums;
 }
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 -8px;
+  padding: 0 8px;
+}
+.top.stuck {
+  background: var(--bg);
+}
+.top .bar {
+  margin: 14px 0 0;
+  padding: 12px 0;
+}
 #note {
   margin-bottom: 14px;
+}
+#note button {
+  margin-left: 12px;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.pickbar {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 42px;
+  margin: 4px 0 12px;
+  padding-left: 17px;
+}
+.pickbar .seg {
+  margin-left: auto;
+}
+.pickbar .seg i {
+  font-style: normal;
+  opacity: 0.6;
+  margin-left: 3px;
+}
+.pickall {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.pick {
+  appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border-radius: 8px;
+  border: 1.5px solid var(--edge2);
+  background: transparent center / 16px no-repeat;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.pickable:hover .pick,
+.pickall:hover .pick {
+  border-color: var(--accent);
+}
+.pick:checked,
+.pick:indeterminate {
+  border: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1206' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.500 12.500l4.200 4.200 8.800-9.200'/%3E%3C/svg%3E"),
+    var(--grad);
+  background-size: 16px, cover;
+  animation: pick 0.18s ease-out;
+}
+.pick:indeterminate {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%231c1206' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E"),
+    var(--grad);
+}
+@keyframes pick {
+  from {
+    transform: scale(0.7);
+  }
+}
+.pickable {
+  cursor: pointer;
+  content-visibility: auto;
+  transition: background 0.15s;
+}
+.pickable:hover {
+  background: var(--card2);
+}
+.pickable.picked {
+  background:
+    linear-gradient(#24211f, #24211f) padding-box,
+    var(--grad) border-box;
+  border-color: transparent;
+}
+.pickable.row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  contain-intrinsic-size: auto 66px;
+}
+.pickable.word {
+  padding-left: 54px;
+  contain-intrinsic-size: auto 150px;
+}
+.word > .pick {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.intag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  max-width: 210px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ok);
+  background: rgba(95, 214, 180, 0.12);
+}
+.intag:empty {
+  display: none;
+}
+.word .intag {
+  max-width: 100%;
+  margin-top: 10px;
+}
+.known:not(.picked) {
+  background: transparent;
+}
+.known:not(.picked) > :not(.intag, .acts, .pick) {
+  opacity: 0.55;
+}
+.known:not(.picked):hover > * {
+  opacity: 1;
+}
+.send {
+  display: flex;
+}
+.send button {
+  border-radius: 12px 0 0 12px;
+  white-space: nowrap;
+}
+.send select,
+.send input[type='text'] {
+  width: 170px;
+  border-radius: 0 12px 12px 0;
+  border-left: 0;
 }
 @media (max-width: 820px) {
   .cols {

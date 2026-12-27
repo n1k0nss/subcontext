@@ -14,7 +14,7 @@ Browser extension that explains subtitles while you watch. Hover a word and see 
 
 - Word, phrase and full-line translation that takes the scene and earlier lines into account
 - Explanations of idioms, slang, jokes and cultural references
-- Vocabulary: save a word with its line, send it to Anki or export CSV
+- Vocabulary: save a word with its line, send it to Anki, copy the list for Quizlet or export CSV
 - Previous, repeat and next line keys, auto-pause while you hover the subtitles
 - Highlighting of words above your level
 - Watch history and statistics

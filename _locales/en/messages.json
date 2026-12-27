@@ -3,7 +3,7 @@
     "message": "SubContext — subtitle translator with context"
   },
   "desc": {
-    "message": "Hover a subtitle word to see what it means in this scene. AI translation, mistakes possible. Needs your own AI key. Beta."
+    "message": "Understand subtitles while you watch: hover a word to see what it means in this scene, get idioms explained, save words for study."
   },
   "cmd_panel": {
     "message": "Open or close the lines panel"

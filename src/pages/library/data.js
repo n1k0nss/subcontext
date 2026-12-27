@@ -45,6 +45,7 @@ async function removeEpisodes(keys) {
   await load();
   if (keys.includes(selected)) {
     selected = null;
+    clearPicks();
     rec = null;
   }
 }

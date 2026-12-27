@@ -46,6 +46,21 @@ function ankiFile(cards) {
   );
 }
 
+function quizletText(cards) {
+  const cell = (x) =>
+    x
+      .split(/\r?\n/)
+      .map((s) => s.replace(/\s+/g, ' ').trim())
+      .filter(Boolean)
+      .join('; ');
+  return cards
+    .map(cardValues)
+    .map(([front, , meaning]) => [cell(front), cell(meaning)])
+    .filter(([front, meaning]) => front && meaning)
+    .map((row) => row.join('\t'))
+    .join('\n');
+}
+
 function csvFile(cards) {
   const cell = (x) =>
     '"' +

@@ -1,4 +1,5 @@
 function show(name) {
+  if (name !== tab) clearPicks();
   tab = name;
   document.querySelector(`#tabs input[value="${name}"]`).checked = true;
   $('tools').hidden = name === 'stats';
@@ -15,8 +16,9 @@ function show(name) {
 }
 
 function currentCards() {
-  if (tab === 'vocab') return vocabHits().map(wordCard);
-  return rec ? idiomsOf(rec).map((i) => idiomCard(i, rec.title)) : [];
+  if (tab === 'vocab') return vocab.filter((v) => picked.has(v.id)).map(wordCard);
+  const idioms = rec ? idiomsOf(rec) : [];
+  return idioms.filter((i) => picked.has(norm(i.phrase))).map((i) => idiomCard(i, rec.title));
 }
 
 function fileName(ext) {
@@ -49,13 +51,42 @@ $('file').addEventListener(
   withCards((c) => saveFile(fileName('txt'), ankiFile(c), 'text/plain')),
 );
 
+function addShowButton(ids) {
+  const b = document.createElement('button');
+  b.textContent = t('anki_show');
+  b.addEventListener('click', () => showInAnki(ids).catch(() => note(t('anki_off'), 'bad')));
+  $('note').append(b);
+}
+
+$('quizlet').addEventListener(
+  'click',
+  withCards(async (c) => {
+    const text = quizletText(c);
+    if (!text) return note(t('l_nothing_export'), 'bad');
+    try {
+      await navigator.clipboard.writeText(text);
+      note(t('quizlet_ok', { n: text.split('\n').length }), 'ok');
+    } catch (_) {
+      note(t('quizlet_fail'), 'bad');
+    }
+  }),
+);
+
 $('anki').addEventListener(
   'click',
   withCards(async (c) => {
     $('anki').disabled = true;
     note(t('anki_busy'));
     try {
-      note(t('anki_ok', await sendToAnki(c)), 'ok');
+      const sent = await sendToAnki(c);
+      note(t(sent.a ? 'anki_ok' : 'anki_same', sent), 'ok');
+      if (sent.a) $('note').append(' ' + t('anki_daily'));
+      const known = c.map((x) => ankiKnown.get(norm(x.front))?.[1]).filter(Boolean);
+      addShowButton(sent.ids.length ? sent.ids : known);
+      pickItems().forEach((el) => setPick(el, false));
+      clearPicks();
+      lastRead = 0;
+      await readAnki();
     } catch (e) {
       note(
         { PERM: t('anki_perm'), OFF: t('anki_off'), DENIED: t('anki_denied') }[e.message] ||
@@ -63,7 +94,7 @@ $('anki').addEventListener(
         'bad',
       );
     }
-    $('anki').disabled = false;
+    showPicks();
   }),
 );
 
@@ -114,7 +145,14 @@ $('vocabView').addEventListener('click', async (e) => {
     u.lang = v.lang === 'en' ? 'en-US' : v.lang || 'en-US';
     speechSynthesis.speak(u);
   }
-  if (e.target.closest('[data-del]')) send({ type: 'vocab', op: 'remove', id: v.id });
+  if (e.target.closest('[data-del]')) {
+    picked.delete(v.id);
+    send({ type: 'vocab', op: 'remove', id: v.id });
+  }
+});
+
+addEventListener('scroll', () => document.querySelector('.top').classList.toggle('stuck', scrollY > 60), {
+  passive: true,
 });
 
 let qTimer = null;
@@ -125,7 +163,7 @@ $('q').addEventListener('input', () => {
 
 (async () => {
   await initPage();
-  await load();
+  await Promise.all([load(), loadKnown()]);
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash === 'vocab' || hash === 'stats') {
     show(hash);
@@ -144,4 +182,5 @@ $('q').addEventListener('input', () => {
     else if (tab === 'stats') renderStats();
     else if (tab === 'eps' && ch.episodes) renderList();
   });
+  readAnki();
 })();

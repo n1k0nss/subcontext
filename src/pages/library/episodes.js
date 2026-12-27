@@ -24,6 +24,7 @@ function renderList() {
 }
 
 async function select(key) {
+  if (key !== selected) clearPicks();
   selected = key;
   rec = key ? (await chrome.storage.local.get('ep:' + key))['ep:' + key] || null : null;
   document.querySelectorAll('.ep').forEach((el) => el.classList.toggle('on', el.dataset.key === key));
@@ -34,6 +35,11 @@ const lineRow = (l, extra) =>
   `<div class="row"><div>${hl(l.x)}</div>${l.tr ? `<div class="tr">${hl(l.tr)}</div>` : ''}${(l.n || []).map((n) => `<div class="meta"><span class="key">${hl(n.phrase)}</span> — ${hl(n.meaning)}</div>`).join('')}${l.ex ? `<div class="x">${esc(l.ex)}</div>` : ''}<div class="meta">${esc(extra || '')}${fmtTime(l.t)}</div></div>`;
 
 async function renderEpisode() {
+  await drawEpisode();
+  showKnown();
+}
+
+async function drawEpisode() {
   const v = $('view');
   if (query()) {
     const q = query(),
@@ -66,11 +72,12 @@ async function renderEpisode() {
     `<div class="bar"><h2>${esc(rec.title)}</h2><a class="button" href="${esc(safeUrl(rec.url))}" target="_blank" rel="noopener">${esc(t('l_open'))}${subctxIcon('open')}</a><button class="danger" id="del">${esc(t('l_delete'))}</button></div>
     <div class="seg" style="margin-bottom:14px">${seg('idioms', 'l_tab_idioms', idioms.length)}${seg('lines', 'l_tab_lines', (rec.lines || []).length)}</div>` +
     (sub === 'idioms'
-      ? idioms
-          .map(
-            (i) =>
-              `<div class="row"><span class="key">${esc(i.phrase)}</span> — ${esc(i.meaning)}<div class="meta">${fmtTime(i.t)} · ${esc(i.line)}${i.tr ? ` — ${esc(i.tr)}` : ''}</div></div>`,
-          )
-          .join('') || empty('l_no_idioms')
+      ? (idioms.length ? pickBar() : '') +
+          idioms
+            .map(
+              (i) =>
+                `<div ${pickAttrs(norm(i.phrase), i.phrase)} row">${pickBox(norm(i.phrase))}<div class="grow"><span class="key">${esc(i.phrase)}</span> — ${esc(i.meaning)}<div class="meta">${fmtTime(i.t)} · ${esc(i.line)}${i.tr ? ` — ${esc(i.tr)}` : ''}</div></div><span class="intag"></span></div>`,
+            )
+            .join('') || empty('l_no_idioms')
       : (rec.lines || []).map((l) => lineRow(l)).join(''));
 }
